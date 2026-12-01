@@ -29,7 +29,7 @@ Close these before the milestone that depends on them; record each as an ADR in 
 - [ ] Business/tax setup in Italy (Partita IVA, VAT, Brazil sales) → ask an accountant before M9
 
 ## M2 — Data model & accounts ✅ (2026-12-01)
-Spec (approved): vault `projects/ai-horoscope/specs/m2-accounts.md` · Plan: [tasks/plan.md](../tasks/plan.md) · Tasks: [tasks/todo.md](../tasks/todo.md).
+Spec (approved): vault `projects/ai-horoscope/specs/m2-accounts.md` · Plan: [tasks/archive/m2-plan.md](../tasks/archive/m2-plan.md) · Tasks: [tasks/archive/m2-todo.md](../tasks/archive/m2-todo.md).
 - Postgres schema + migrations (Drizzle): `users`, `sessions`. (`birth_data` and `orders` → M3, `charts` → M4, `reports` → M6.)
 - Password hashing (argon2id, Node built-in), server-side sessions in an `HttpOnly` cookie, signup/login/logout/`/me`.
 - Shared validation schemas (zod) in `packages/shared` for API and web.
@@ -37,6 +37,7 @@ Spec (approved): vault `projects/ai-horoscope/specs/m2-accounts.md` · Plan: [ta
 - **Done when:** a user can be created and log in via API; tests ≥ 80%; `/thermo-nuclear-code-quality-review` and `/security-review` findings fixed.
 
 ## M3 — Signup modal & payment
+Spec (approved): vault `projects/ai-horoscope/specs/m3-signup-payment.md` · Plan: [tasks/plan.md](../tasks/plan.md) · Tasks: [tasks/todo.md](../tasks/todo.md) · Branch: `milestone/m3-signup-payment`.
 - Tables: `birth_data`, `orders` (moved from M2). GDPR consent checkbox + privacy policy link in the modal.
 - Landing CTA opens the modal: email + confirm, phone, name, surname, date of birth, birth time, birth location (searchable select), password + confirm.
 - Location search returns coordinates **and timezone** (needed for an accurate chart).

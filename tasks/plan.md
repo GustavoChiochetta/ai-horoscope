@@ -1,68 +1,72 @@
-# Implementation Plan: M2 — Data model & accounts
+# Implementation Plan: M3 — Signup modal & payment
 
-Spec (approved 2026-12-01): vault `~/projetos/second-brain/projects/ai-horoscope/specs/m2-accounts.md`.
-Task checklist: [tasks/todo.md](todo.md).
+Spec (approved 2026-12-01): vault `~/projetos/second-brain/projects/ai-horoscope/specs/m3-signup-payment.md`.
+Branch: `milestone/m3-signup-payment` → PR to `main`, merged by Gustavo.
+Task checklist: [tasks/todo.md](todo.md). Previous milestone: [archive/m2-plan.md](archive/m2-plan.md).
 
 ## Overview
-API-only accounts: sign up, log in, log out, read `/me`. Postgres `users` + `sessions` tables via Drizzle migrations, argon2id with Node's built-in `crypto.argon2`, hashed session tokens in an `HttpOnly` cookie, shared zod schemas in a new `packages/shared` workspace that the M3 modal will reuse.
+Three modules in order: `places` (GeoNames import + search API), `orders` (orders table, Stripe Checkout, signed webhook, one BullMQ job per paid order), `signup-ui` (responsive modal, place combobox, phone picker, result pages). Cards only, €5 / R$29.90 chosen by the phone's country code.
 
 ## Architecture decisions
-- **`packages/shared` workspace** (add `packages/*` to root `workspaces`). The API imports `@ai-horoscope/shared` as `.ts` source. Node resolves the workspace symlink to its real path (outside `node_modules`), so type stripping still works — proven in Task 1 before anything builds on it.
-- **Validation in handlers with `schema.parse()`**, not a Fastify type provider (no extra dependency). One app error handler maps `ZodError → 400` with per-field messages.
-- **Test database created by Vitest `globalSetup`:** connect to the `postgres` maintenance DB, `CREATE DATABASE horoscope_test` if missing, run Drizzle migrations, truncate tables between tests. Avoids Docker init scripts, which only run on a fresh volume (ours already has data).
-- **Test DB URL derived from `DATABASE_URL`** (same server, database name `horoscope_test`), so no new env var.
-- **Docker API image** builds from the repo root so it can copy `packages/shared` (today it copies only `apps/api`).
-- **Rate limit in memory** (`@fastify/rate-limit` default store) — one API instance for now.
-- Session lookups join `sessions → users` in one query; expired sessions return `401` (deleted lazily on access).
+- **No `unaccent` extension.** The import precomputes `search_names` (lowercased, accents removed with `normalize('NFD')`) and the API normalizes `q` the same way in JS. Only `pg_trgm` is needed, created in migration `0001` (`CREATE EXTENSION IF NOT EXISTS pg_trgm`; the Docker Postgres user is a superuser).
+- **Import uses the system `unzip`** (present on macOS and in Alpine/busybox) through `child_process`, so no zip dependency. The parser is a pure function over lines, tested with a small fixture; the script only downloads, unzips and calls it.
+- **External services are injected into `buildApp`:** `payments` (`createCheckout`, `parseWebhook`) and `queue` (`enqueueReport`). Tests pass fakes; `server.ts` passes the real Stripe and BullMQ ones. One extra test runs the real BullMQ queue against Redis to prove `jobId` dedupe.
+- **Raw body only on the webhook:** the webhook route lives in its own Fastify plugin that registers an `application/json` parser with `parseAs: 'buffer'`, so the rest of the API keeps normal JSON parsing.
+- **Prices and currency rule in `packages/shared`** (`PRICES`, `currencyForPhone`), used by the API (amount sent to Stripe) and the web (button label). The client never sends an amount.
+- **Birth time → UTC with Node's built-in `Temporal`**, types already in TypeScript 7 (checked).
+- **Web routing:** a `switch` on `location.pathname` for five fixed paths. No router dependency.
+- **Headless UI** `Dialog` (focus trap, Esc, scroll lock) and `Combobox` (place search). React 19 is within its peer range (checked).
 
 ## Dependency graph
 ```
-T1 shared schemas ─────────────┐
-T2 DB schema + migrations + test DB harness
-   ├── T3 password (argon2id)   │
-   └── T4 sessions             │
-         └── T5 signup route ◀─┘  (needs T1–T4)
-               └── T6 login, /me, logout
-                     └── T7 rate limit + security cases
-T8 Docker + README (after T1, T2)
-T9 reviews (after all)
+T1 shared orders schema + prices ─────────────────────────────┐
+T2 places/countries tables (migration 0001, pg_trgm)          │
+ └─ T3 GeoNames parser + import script                        │
+     └─ T4 GET /places, GET /countries                        │
+T5 orders table + birth time → UTC (needs T2 for place FK)    │
+ └─ T6 POST /orders, GET /orders/:id + Stripe adapter ◀───────┤
+     └─ T7 webhook + BullMQ queue (idempotent)                │
+T8 web shell: api client, pages, footer ◀─────────────────────┘
+ └─ T9 PhoneInput + PlaceCombobox (needs T4)
+     └─ T10 SignupModal end to end (needs T6)
+         └─ T11 browser checks 360/768/desktop with Stripe test mode (needs T7 + Stripe keys)
+T12 README, env, Docker, reviews, PR
 ```
 
 ## Task list
-### Phase 1: Foundation
-- [x] T1: `packages/shared` with signup/login zod schemas (risk: type stripping across workspaces)
-- [x] T2: Drizzle schema, first migration, DB client, test DB harness
-### Checkpoint A: foundation — typecheck + tests green, migration applies to a fresh DB
-### Phase 2: Auth core
-- [x] T3: Password hashing (argon2id)
-- [x] T4: Session store (hashed tokens)
-- [x] T5: `POST /auth/signup` slice
-### Checkpoint B: a user can sign up end to end via `curl`
-### Phase 3: Complete the flow
-- [x] T6: `POST /auth/login`, `GET /me`, `POST /auth/logout`
-- [x] T7: Rate limit + security test cases
-- [x] T8: Docker image + README + `.env.example`
+### Phase 1: `places`
+- [ ] T1: Shared order schema, prices, currency rule
+- [ ] T2: `places` + `countries` tables (migration `0001`)
+- [ ] T3: GeoNames parser + `places:import` script
+- [ ] T4: `GET /places`, `GET /countries`
+### Checkpoint A: place search works on the real import
+### Phase 2: `orders`
+- [ ] T5: `orders` table + birth time → UTC
+- [ ] T6: `POST /orders`, `GET /orders/:id`, Stripe Checkout adapter
+- [ ] T7: Stripe webhook + BullMQ `reports` queue
+### Checkpoint B: paid test order → exactly one job (needs Gustavo's Stripe test keys + Stripe CLI)
+### Phase 3: `signup-ui`
+- [ ] T8: Web shell (API client, pages, footer)
+- [ ] T9: `PhoneInput` + `PlaceCombobox`
+- [ ] T10: `SignupModal` end to end
+- [ ] T11: Browser checks at 360 / 768 / desktop
 ### Checkpoint C: all spec success criteria met
-- [x] T9: `/thermo-nuclear-code-quality-review` + `/security-review` (Gustavo runs; Claude fixes findings)
-
-## Deviations from the plan (2026-12-01)
-- `db:migrate` uses the runtime migrator (`apps/api/src/db/migrate.ts`, drizzle-orm) instead of `drizzle-kit migrate`. The same function migrates the test DB and runs on container start. `drizzle-kit` is only used for `db:generate`.
-- Signup and login share one rate-limit counter: `@fastify/rate-limit` is registered inside a scoped plugin that holds only those two routes (per-route config kept separate counters).
-- `text/plain` body parser removed, so text/plain posts get `415` too (stricter CSRF defence).
-- Known limit: rate limit keys on the socket IP; behind Docker/a proxy every user shares one bucket. Fix in M9 with `trustProxy` set to the real proxy (not `true`).
+- [ ] T12: README, env, Docker, reviews, PR
 
 ## Risks and mitigations
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Node type stripping refuses `.ts` from the shared workspace | High | T1 runs `node` on an API file importing the package before anything depends on it. Fallback: build `packages/shared` to JS with `tsc`. |
-| `drizzle-kit` (bundles its own esbuild/tsx) fails with TypeScript 7 / Node 26 or our `.ts` import extensions | Med | T2 generates the first migration immediately. Fallback: plain `.js` `drizzle.config` or hand-written SQL migration. |
-| `crypto.argon2` behaviour or PHC encoding: Node returns raw bytes, not a PHC string | Med | T3 writes small encode/parse helpers with tests (salt + params stored with the hash). |
-| Integration tests flaky from shared DB state | Med | Run test files sequentially (`fileParallelism: false`) and truncate in `beforeEach`. |
-| Docker volume already has data, so init scripts never run | Low | Test DB created by `globalSetup` instead. |
-| Coverage < 80% because of DB glue code | Low | Integration tests exercise the real code paths; only `server.ts` excluded. |
+| Gustavo's Stripe test keys / Stripe CLI not ready by Checkpoint B | High | Everything before is tested with fakes and Stripe's signing helper. Gustavo: `brew install stripe/stripe-cli/stripe`, `stripe login`, put `STRIPE_SECRET_KEY` (test, `sk_test_…`) and the `whsec_…` from `stripe listen` in `.env`. Claude never types the keys. |
+| GeoNames file layout differs from expectations (column order, `countryInfo` phone column) | Med | T3 parses by documented column index and checks a sample of real rows (Milan, São Paulo) after import. |
+| Trigram search too slow or ranks badly on ~130k rows with alternate names | Med | GIN `gin_trgm_ops` index; rank by similarity then population; success criterion is p95 < 100 ms locally. Fallback: prefix search on `ascii_name` first. |
+| `pg_trgm` needs superuser in production | Low | Fine in Docker dev; note for M9 hosting choice. |
+| Rate limit (10/min per IP) trips during manual testing, since Vite's proxy sends every request from 127.0.0.1 | Low | Known M2 limit. Restart the API to reset the in-memory counter if it trips. |
+| Headless UI combobox + native date/time inputs behave differently on iOS Safari | Med | T11 checks in the browser pane at mobile size; native pickers are the most reliable choice on phones. |
+| Webhook and enqueue are not atomic | Low | Conditional `pending → paid` update, then enqueue whenever the order is `paid` with `jobId = order id`. A crash between them is fixed by Stripe's retry; duplicates are ignored by BullMQ. |
 
 ## Parallelization
-T1 and T2 are independent; T3 is independent of T2. Everything from T5 on is sequential (same files). Single session is fine — total is small.
+`places` (T2–T4) and T5 are independent; T8 can start any time. Everything else is sequential. One session is fine.
 
-## Open questions
-None blocking. Review skills in T9 are user-invoked (`disable-model-invocation`), so Gustavo starts them.
+## Needs from Gustavo
+- Before Checkpoint B: Stripe CLI installed and logged in; test keys in `.env`.
+- At T3: OK to download GeoNames (already approved in the spec).

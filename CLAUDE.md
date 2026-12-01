@@ -20,6 +20,7 @@ Web app: a user enters birth data, pays a one-off fee (€2 / R$10), and receive
 - **Code review:** always run the `thermo-nuclear-code-quality-review` skill (user-invoked: `/thermo-nuclear-code-quality-review`).
 - **Security check on every review:** run `/security-review` too. Pay special attention to: payment webhooks (verify signatures, idempotency), auth/passwords, personal data (birth data, phone, email — GDPR applies, owner is in the EU), secrets, LLM prompt injection from user input.
 - Before saying "done": `npm run typecheck && npm test && npm run build` all pass.
+- **README.md must always say how to run the project.** Any change to setup, commands, env vars, ports, services or requirements updates `README.md` in the same commit.
 
 ## Responsive design (non-negotiable)
 - **Mobile-first.** Base styles target phones (~360px wide); scale up with `sm`/`md`/`lg` Tailwind breakpoints.

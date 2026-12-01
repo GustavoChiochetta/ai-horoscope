@@ -5,6 +5,7 @@ import cookie from '@fastify/cookie';
 import { z, ZodError } from 'zod';
 import type { Db } from './db/client.ts';
 import { authRoutes } from './auth/routes.ts';
+import { placeRoutes } from './places/routes.ts';
 
 type AppOptions = {
   webOrigin: string;
@@ -37,6 +38,7 @@ export function buildApp(opts: AppOptions) {
 
   app.get('/health', async () => ({ status: 'ok' }));
   app.register(authRoutes, { db: opts.db, rateLimitMax: opts.authRateLimitMax ?? 10 });
+  app.register(placeRoutes, { db: opts.db });
 
   return app;
 }

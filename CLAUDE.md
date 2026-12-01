@@ -15,6 +15,13 @@ Web app: a user enters birth data, pays a one-off fee (€5 / R$29.90), and rece
 3. **Execute** — small steps, tests alongside code.
 - Milestones and scope: [docs/milestones.md](docs/milestones.md). Do not build items outside the current milestone.
 
+## Git workflow (non-negotiable)
+- **Every milestone gets its own branch**, created from an up-to-date `main` before any work on it: `milestone/m<N>-<short-name>` (e.g. `milestone/m3-signup-payment`).
+- All commits for that milestone go on its branch. **Never commit to `main` directly.**
+- When the milestone's tasks and reviews are done, push the branch and **open a pull request** to `main` (`gh pr create`). The PR body links the spec and `tasks/plan.md` and lists what was verified.
+- **Only Gustavo merges PRs.** Claude never merges, never enables auto-merge, never pushes to `main`.
+- After Gustavo merges: `git switch main && git pull` before starting the next milestone.
+
 ## Quality gates (non-negotiable)
 - **Test coverage ≥ 80%** (lines, branches, functions, statements). Enforced by vitest thresholds in each app; `npm test` fails below it.
 - **Code review:** always run the `thermo-nuclear-code-quality-review` skill (user-invoked: `/thermo-nuclear-code-quality-review`).

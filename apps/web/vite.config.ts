@@ -12,7 +12,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**'],
-      exclude: ['src/main.tsx', 'src/test-setup.ts'],
+      exclude: ['src/main.tsx', 'src/test-*.ts'], // entrypoint and test helpers
       thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
     },
   },

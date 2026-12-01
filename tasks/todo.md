@@ -3,14 +3,16 @@
 Plan: [plan.md](plan.md). Spec: vault `projects/ai-horoscope/specs/m3-signup-payment.md`. Branch: `milestone/m3-signup-payment`.
 Every task: `npm run typecheck && npm test` green, coverage ≥ 80%, before it is checked. Commit after each task on the branch.
 
+**Status 2026-12-01:** T1–T10 done. Checkpoint A done (172,220 places, search p95 13 ms). T11: layout, sign-up, place search, logged-in mode and the payment-unavailable message checked at 375 / 768 / 1024 px with a dummy Stripe key; it found and fixed 3 bugs. **Blocked on Gustavo's Stripe test keys + Stripe CLI:** Checkpoint B and the real test payment in T11.
+
 ## Phase 1: `places`
 
 ## Task 1: Shared order schema, prices, currency rule
 **Description:** `packages/shared/src/orders.ts` with `PRICES` (`eur: 500`, `brl: 2990`), `currencyForPhone(e164)` (`+55` → `brl`, else `eur`), `formatPrice(currency)` ("€5", "R$29,90"), and `createOrderSchema` (`birthDate` ISO date not in the future and not before 1900, `birthTime` `HH:MM`, `placeId` positive integer).
 
 **Acceptance criteria:**
-- [ ] `currencyForPhone('+5511987654321') === 'brl'`, `currencyForPhone('+393401234567') === 'eur'`.
-- [ ] Schema rejects a future date, a 1899 date, `25:00`, `placeId: 0`.
+- [x] `currencyForPhone('+5511987654321') === 'brl'`, `currencyForPhone('+393401234567') === 'eur'`.
+- [x] Schema rejects a future date, a 1899 date, `25:00`, `placeId: 0`.
 
 **Verification:** `npm test -w packages/shared`
 **Dependencies:** None
@@ -21,8 +23,8 @@ Every task: `npm run typecheck && npm test` green, coverage ≥ 80%, before it i
 **Description:** Drizzle tables per the spec with a GIN `gin_trgm_ops` index on `places.search_names`; migration starts with `CREATE EXTENSION IF NOT EXISTS pg_trgm`.
 
 **Acceptance criteria:**
-- [ ] `npm run db:migrate -w apps/api` applies `0001` on dev and test DBs.
-- [ ] A test inserts a place and finds it with a `%` (similarity) query using the index.
+- [x] `npm run db:migrate -w apps/api` applies `0001` on dev and test DBs.
+- [x] A test inserts a place and finds it with a `%` (similarity) query using the index.
 
 **Verification:** `npm test -w apps/api -- schema`
 **Dependencies:** None
@@ -33,12 +35,12 @@ Every task: `npm run typecheck && npm test` green, coverage ≥ 80%, before it i
 **Description:** Pure parsers for `cities1000.txt`, `admin1CodesASCII.txt`, `countryInfo.txt` (skip `#` lines) producing place and country rows; `search_names` = lowercased, accent-free name + ascii name + alternate names. Script `npm run places:import -w apps/api` downloads the three files to a temp folder, unzips with `unzip -p`, and replaces both tables in one transaction (batched inserts).
 
 **Acceptance criteria:**
-- [ ] Fixture test: Milan row → `region: 'Lombardy'`, `timezone: 'Europe/Rome'`, `search_names` contains `milano`; São Paulo → contains `sao paulo`; Italy → `dial_code: '39'`.
-- [ ] Real run: ~130k places, ~250 countries; re-run gives the same counts (no duplicates).
+- [x] Fixture test: Milan row → `region: 'Lombardy'`, `timezone: 'Europe/Rome'`, `search_names` contains `milano`; São Paulo → contains `sao paulo`; Italy → `dial_code: '39'`.
+- [x] Real run: ~130k places, ~250 countries; re-run gives the same counts (no duplicates).
 
 **Verification:**
-- [ ] `npm test -w apps/api -- places`
-- [ ] `npm run places:import -w apps/api` then `select count(*) from places`
+- [x] `npm test -w apps/api -- places`
+- [x] `npm run places:import -w apps/api` then `select count(*) from places`
 
 **Dependencies:** T2
 **Files:** `apps/api/src/places/geonames.ts`, `apps/api/src/places/geonames.test.ts`, `apps/api/src/places/import.ts`, `apps/api/src/places/fixtures/*`, `apps/api/package.json`
@@ -48,8 +50,8 @@ Every task: `npm run typecheck && npm test` green, coverage ≥ 80%, before it i
 **Description:** `GET /places?q=` (normalize `q` like the import, min 2 chars, trigram match, order by similarity then population, limit 10, return `id, name, region, country, lat, lon, timezone`); `GET /countries` sorted by name.
 
 **Acceptance criteria:**
-- [ ] `q=milano` → Milan first; `q=SÃO paulo` → São Paulo first; `q=m` → `400`.
-- [ ] On the real import, `GET /places?q=milano` p95 < 100 ms locally (`autocannon`-free check: 20 timed requests in a test script).
+- [x] `q=milano` → Milan first; `q=SÃO paulo` → São Paulo first; `q=m` → `400`.
+- [x] On the real import, `GET /places?q=milano` p95 < 100 ms locally (`autocannon`-free check: 20 timed requests in a test script).
 
 **Verification:** `npm test -w apps/api -- places`; manual `curl 'localhost:3001/places?q=milano'`
 **Dependencies:** T3
@@ -57,8 +59,8 @@ Every task: `npm run typecheck && npm test` green, coverage ≥ 80%, before it i
 **Scope:** S
 
 ### Checkpoint A
-- [ ] Gates green; real import done; Milan / São Paulo / a small Italian town found
-- [ ] Commit `places` on the branch
+- [x] Gates green; real import done; Milan / São Paulo / a small Italian town found
+- [x] Commit `places` on the branch
 
 ## Phase 2: `orders`
 
@@ -66,8 +68,8 @@ Every task: `npm run typecheck && npm test` green, coverage ≥ 80%, before it i
 **Description:** `orders` table per the spec (migration `0002`, status and currency checks). `toUtc(date, time, timezone)` with `Temporal.PlainDateTime…toZonedDateTime(tz, { disambiguation: 'compatible' })`.
 
 **Acceptance criteria:**
-- [ ] `toUtc('1990-07-15','14:30','Europe/Rome')` → `1990-07-15T12:30:00Z`; `toUtc('1990-03-25','02:30','Europe/Rome')` (DST gap) → `1990-03-25T01:30:00Z`; `America/Sao_Paulo` case correct.
-- [ ] Deleting a user deletes their orders.
+- [x] `toUtc('1990-07-15','14:30','Europe/Rome')` → `1990-07-15T12:30:00Z`; `toUtc('1990-03-25','02:30','Europe/Rome')` (DST gap) → `1990-03-25T01:30:00Z`; `America/Sao_Paulo` case correct.
+- [x] Deleting a user deletes their orders.
 
 **Verification:** `npm test -w apps/api -- orders`
 **Dependencies:** T2
@@ -78,8 +80,8 @@ Every task: `npm run typecheck && npm test` green, coverage ≥ 80%, before it i
 **Description:** `buildApp` takes `payments`. `POST /orders` (session required): validate with `createOrderSchema`, load place (`400` if unknown), currency from the user's phone, insert `pending` order with snapshot + UTC, call `payments.createCheckout(order, user)`, save `stripe_session_id`, return `{ checkoutUrl }`. `GET /orders/:id`: owner only, else `404`. `payments/stripe.ts` builds the real Checkout Session (`mode: 'payment'`, `price_data`, `client_reference_id`, `customer_email`, `payment_method_types: ['card']`, success/cancel URLs from `WEB_ORIGIN`).
 
 **Acceptance criteria:**
-- [ ] `401` without session; `400` for future date or unknown place; fake `createCheckout` receives `amount_cents` 500 for an Italian phone and 2990 for a Brazilian one.
-- [ ] `GET /orders/:id` → `200` for owner, `404` for another user and for a random uuid.
+- [x] `401` without session; `400` for future date or unknown place; fake `createCheckout` receives `amount_cents` 500 for an Italian phone and 2990 for a Brazilian one.
+- [x] `GET /orders/:id` → `200` for owner, `404` for another user and for a random uuid.
 
 **Verification:** `npm test -w apps/api -- orders`
 **Dependencies:** T1, T5
@@ -90,10 +92,10 @@ Every task: `npm run typecheck && npm test` green, coverage ≥ 80%, before it i
 **Description:** `queue.ts` (`enqueueReport(orderId)` → `queue.add('report', { orderId }, { jobId: orderId })`). Webhook plugin with raw-body parser; `payments.parseWebhook(rawBody, signature)` wraps `stripe.webhooks.constructEvent`. Handles `checkout.session.completed` (paid only when `payment_status === 'paid'`), `checkout.session.async_payment_succeeded` → conditional `pending → paid` then enqueue if `paid`; `async_payment_failed` → `failed`. Unknown events → `200` ignored. `server.ts` wires real Stripe + BullMQ from env.
 
 **Acceptance criteria:**
-- [ ] Unsigned / wrongly signed body → `400`, order unchanged.
-- [ ] Signed `completed` + `paid` → order `paid`, 1 job; same event 3 times → still 1 job.
-- [ ] `completed` + `unpaid` → `pending`; then `async_payment_succeeded` → `paid` + 1 job; `async_payment_failed` → `failed`, no job.
-- [ ] Real BullMQ test (Redis DB 1): `enqueueReport` twice with the same id → `getJobCounts` total 1.
+- [x] Unsigned / wrongly signed body → `400`, order unchanged.
+- [x] Signed `completed` + `paid` → order `paid`, 1 job; same event 3 times → still 1 job.
+- [x] `completed` + `unpaid` → `pending`; then `async_payment_succeeded` → `paid` + 1 job; `async_payment_failed` → `failed`, no job.
+- [x] Real BullMQ test (Redis DB 1): `enqueueReport` twice with the same id → `getJobCounts` total 1.
 
 **Verification:** `npm test -w apps/api -- webhook queue`
 **Dependencies:** T6
@@ -111,8 +113,8 @@ Every task: `npm run typecheck && npm test` green, coverage ≥ 80%, before it i
 **Description:** `api.ts` (`get/post` JSON via `/api`, `credentials: 'same-origin'`, throws `ApiError {status, fields}`); `App.tsx` pathname switch for `/`, `/checkout/success`, `/checkout/cancel`, `/privacy`, `/terms`; success page polls `GET /orders/:id` every 3 s up to 1 min; footer with GeoNames CC-BY attribution and policy links. `apps/web` depends on `@ai-horoscope/shared`.
 
 **Acceptance criteria:**
-- [ ] Each path renders its page; unknown path → landing.
-- [ ] Success page shows "being prepared" when `paid`, "waiting for payment" when `pending`.
+- [x] Each path renders its page; unknown path → landing.
+- [x] Success page shows "being prepared" when `paid`, "waiting for payment" when `pending`.
 
 **Verification:** `npm test -w apps/web`
 **Dependencies:** T1
@@ -123,8 +125,8 @@ Every task: `npm run typecheck && npm test` green, coverage ≥ 80%, before it i
 **Description:** `PhoneInput`: country select (from `GET /countries`, default by browser language region, e.g. `pt-BR` → BR, `it-IT` → IT) + national number → E.164 string. `PlaceCombobox`: Headless UI `Combobox`, debounced (250 ms) `GET /places`, options "City, Region, Country", returns the selected place.
 
 **Acceptance criteria:**
-- [ ] `PhoneInput` with IT + `340 123 4567` emits `+393401234567`.
-- [ ] Combobox: typing `mil` shows results; arrow keys + Enter select; Esc closes; touch targets ≥ 44px.
+- [x] `PhoneInput` with IT + `340 123 4567` emits `+393401234567`.
+- [x] Combobox: typing `mil` shows results; arrow keys + Enter select; Esc closes; touch targets ≥ 44px.
 
 **Verification:** `npm test -w apps/web`
 **Dependencies:** T4, T8
@@ -135,8 +137,8 @@ Every task: `npm run typecheck && npm test` green, coverage ≥ 80%, before it i
 **Description:** Headless UI `Dialog` from the landing CTA. Logged-out: account + birth + consent fields, validated with `signupSchema` and `createOrderSchema` from shared, field errors under inputs. Logged-in (`GET /me` on open): birth fields only. Submit: signup (if needed) → `POST /orders` → `location.assign(checkoutUrl)`. `409` → log-in form in place (email kept). Button shows `formatPrice(currencyForPhone(phone))`. Cancel page "Try again" reopens the modal with birth data kept (sessionStorage).
 
 **Acceptance criteria:**
-- [ ] Logged-out submit calls signup then orders then redirects (fetch mocked).
-- [ ] Logged-in user sees no account fields; `409` shows the log-in form; Brazilian phone shows "Pay R$29,90".
+- [x] Logged-out submit calls signup then orders then redirects (fetch mocked).
+- [x] Logged-in user sees no account fields; `409` shows the log-in form; Brazilian phone shows "Pay R$29,90".
 
 **Verification:** `npm test -w apps/web`
 **Dependencies:** T6, T9

@@ -35,20 +35,20 @@ T12 README, env, Docker, reviews, PR
 
 ## Task list
 ### Phase 1: `places`
-- [ ] T1: Shared order schema, prices, currency rule
-- [ ] T2: `places` + `countries` tables (migration `0001`)
-- [ ] T3: GeoNames parser + `places:import` script
-- [ ] T4: `GET /places`, `GET /countries`
+- [x] T1: Shared order schema, prices, currency rule
+- [x] T2: `places` + `countries` tables (migration `0001`)
+- [x] T3: GeoNames parser + `places:import` script
+- [x] T4: `GET /places`, `GET /countries`
 ### Checkpoint A: place search works on the real import
 ### Phase 2: `orders`
-- [ ] T5: `orders` table + birth time → UTC
-- [ ] T6: `POST /orders`, `GET /orders/:id`, Stripe Checkout adapter
-- [ ] T7: Stripe webhook + BullMQ `reports` queue
+- [x] T5: `orders` table + birth time → UTC
+- [x] T6: `POST /orders`, `GET /orders/:id`, Stripe Checkout adapter
+- [x] T7: Stripe webhook + BullMQ `reports` queue
 ### Checkpoint B: paid test order → exactly one job (needs Gustavo's Stripe test keys + Stripe CLI)
 ### Phase 3: `signup-ui`
-- [ ] T8: Web shell (API client, pages, footer)
-- [ ] T9: `PhoneInput` + `PlaceCombobox`
-- [ ] T10: `SignupModal` end to end
+- [x] T8: Web shell (API client, pages, footer)
+- [x] T9: `PhoneInput` + `PlaceCombobox`
+- [x] T10: `SignupModal` end to end
 - [ ] T11: Browser checks at 360 / 768 / desktop
 ### Checkpoint C: all spec success criteria met
 - [ ] T12: README, env, Docker, reviews, PR

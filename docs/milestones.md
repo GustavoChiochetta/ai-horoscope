@@ -36,7 +36,7 @@ Spec (approved): vault `projects/ai-horoscope/specs/m2-accounts.md` · Plan: [ta
 - Rate limit on signup + login (10/min/IP).
 - **Done when:** a user can be created and log in via API; tests ≥ 80%; `/thermo-nuclear-code-quality-review` and `/security-review` findings fixed.
 
-## M3 — Signup modal & payment
+## M3 — Signup modal & payment 🟡 (built; full Stripe test payment pending keys; PR open)
 Spec (approved): vault `projects/ai-horoscope/specs/m3-signup-payment.md` · Plan: [tasks/plan.md](../tasks/plan.md) · Tasks: [tasks/todo.md](../tasks/todo.md) · Branch: `milestone/m3-signup-payment`.
 - Tables: `birth_data`, `orders` (moved from M2). GDPR consent checkbox + privacy policy link in the modal.
 - Landing CTA opens the modal: email + confirm, phone, name, surname, date of birth, birth time, birth location (searchable select), password + confirm.

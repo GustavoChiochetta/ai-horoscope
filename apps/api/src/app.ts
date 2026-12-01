@@ -8,11 +8,14 @@ import { authRoutes } from './auth/routes.ts';
 import { placeRoutes } from './places/routes.ts';
 import { orderRoutes } from './orders/routes.ts';
 import type { Payments } from './payments/stripe.ts';
+import { webhookRoutes } from './payments/webhook.ts';
+import type { ReportQueue } from './queue.ts';
 
 type AppOptions = {
   webOrigin: string;
   db: Db;
   payments: Payments;
+  queue: ReportQueue;
   logger?: FastifyServerOptions['logger'];
   authRateLimitMax?: number; // per IP per minute on signup and login
 };
@@ -43,6 +46,7 @@ export function buildApp(opts: AppOptions) {
   app.register(authRoutes, { db: opts.db, rateLimitMax: opts.authRateLimitMax ?? 10 });
   app.register(placeRoutes, { db: opts.db });
   app.register(orderRoutes, { db: opts.db, payments: opts.payments });
+  app.register(webhookRoutes, { db: opts.db, payments: opts.payments, queue: opts.queue });
 
   return app;
 }

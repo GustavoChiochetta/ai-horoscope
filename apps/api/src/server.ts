@@ -2,6 +2,7 @@ import Stripe from 'stripe';
 import { buildApp } from './app.ts';
 import { createDb } from './db/client.ts';
 import { createStripePayments } from './payments/stripe.ts';
+import { createReportQueue } from './queue.ts';
 
 const env = (name: string) => {
   const value = process.env[name];
@@ -15,7 +16,8 @@ const payments = createStripePayments(new Stripe(env('STRIPE_SECRET_KEY')), {
   webhookSecret: env('STRIPE_WEBHOOK_SECRET'),
   webOrigin,
 });
-const app = buildApp({ webOrigin, db, payments });
+const queue = createReportQueue(env('REDIS_URL'));
+const app = buildApp({ webOrigin, db, payments, queue });
 
 await app.listen({
   port: Number(process.env.API_PORT ?? 3001),
@@ -25,6 +27,7 @@ await app.listen({
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, async () => {
     await app.close();
+    await queue.close();
     await db.$client.end();
   });
 }

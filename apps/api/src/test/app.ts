@@ -1,6 +1,7 @@
 import { afterAll } from 'vitest';
 import { buildApp } from '../app.ts';
 import type { CheckoutInput, Payments } from '../payments/stripe.ts';
+import type { ReportQueue } from '../queue.ts';
 import { useTestDb } from './db.ts';
 
 export const WEB_ORIGIN = 'http://localhost:5173';
@@ -31,13 +32,26 @@ export function fakePayments() {
   return { payments, checkouts };
 }
 
+/** Behaves like BullMQ with jobId = order id: a second add for the same order is ignored. */
+export function fakeQueue() {
+  const jobs = new Set<string>();
+  const queue: ReportQueue = {
+    async enqueueReport(orderId) {
+      jobs.add(orderId);
+    },
+    async close() {},
+  };
+  return { queue, jobs };
+}
+
 /** App wired to the test database; tables are emptied before every test. */
 export function useTestApp(opts: Partial<Parameters<typeof buildApp>[0]> = {}) {
   const db = useTestDb();
   const fake = fakePayments();
-  const app = buildApp({ webOrigin: WEB_ORIGIN, db, payments: fake.payments, authRateLimitMax: 1000, ...opts });
+  const { queue, jobs } = fakeQueue();
+  const app = buildApp({ webOrigin: WEB_ORIGIN, db, payments: fake.payments, queue, authRateLimitMax: 1000, ...opts });
   afterAll(() => app.close());
-  return { app, db, checkouts: fake.checkouts };
+  return { app, db, checkouts: fake.checkouts, jobs };
 }
 
 export const sidFrom = (setCookie: string | string[] | undefined) =>

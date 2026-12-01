@@ -1,7 +1,7 @@
 import { Writable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { buildApp } from './app.ts';
-import { fakePayments, useTestApp, WEB_ORIGIN } from './test/app.ts';
+import { fakePayments, fakeQueue, useTestApp, WEB_ORIGIN } from './test/app.ts';
 
 describe('api', () => {
   const { app, db } = useTestApp();
@@ -21,7 +21,7 @@ describe('api', () => {
   it('hides internal errors behind a generic 500 and keeps their details out of logs', async () => {
     const logs: string[] = [];
     const stream = new Writable({ write: (chunk, _enc, done) => (logs.push(String(chunk)), done()) });
-    const other = buildApp({ webOrigin: WEB_ORIGIN, db, payments: fakePayments().payments, logger: { stream } });
+    const other = buildApp({ webOrigin: WEB_ORIGIN, db, payments: fakePayments().payments, queue: fakeQueue().queue, logger: { stream } });
     other.get('/boom', async () => {
       throw new Error('ana@example.com $argon2id$');
     });

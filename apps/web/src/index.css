@@ -1,0 +1,6 @@
+@import 'tailwindcss';
+
+/* Mobile-first: base styles target phones, sm/md/lg breakpoints scale up. */
+html {
+  -webkit-text-size-adjust: 100%;
+}

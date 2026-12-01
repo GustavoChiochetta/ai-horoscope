@@ -1,0 +1,14 @@
+{
+  "name": "ai-horoscope",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=26" },
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev:api": "npm run dev -w apps/api",
+    "dev:web": "npm run dev -w apps/web",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test --workspaces",
+    "build": "npm run build --workspaces --if-present"
+  }
+}

@@ -32,4 +32,15 @@ describe('api', () => {
     expect(logs.join('')).toContain('unhandled error');
     expect(logs.join('')).not.toContain('ana@example.com');
   });
+
+  it('turns errors from libraries that carry an HTTP status into a generic 500', async () => {
+    const other = buildApp({ webOrigin: WEB_ORIGIN, db, payments: fakePayments().payments, queue: fakeQueue().queue, logger: false });
+    other.get('/lib', async () => {
+      throw Object.assign(new Error('provider detail'), { statusCode: 401 });
+    });
+    const res = await other.inject({ method: 'GET', url: '/lib' });
+    await other.close();
+    expect(res.statusCode).toBe(500);
+    expect(res.body).not.toContain('provider detail');
+  });
 });

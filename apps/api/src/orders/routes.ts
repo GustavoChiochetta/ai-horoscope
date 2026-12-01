@@ -42,12 +42,14 @@ export async function orderRoutes(app: FastifyInstance, { db, payments }: { db: 
       })
       .returning();
 
-    const checkout = await payments.createCheckout({
-      orderId: order!.id,
-      currency,
-      amountCents: order!.amountCents,
-      email: user.email,
-    });
+    let checkout;
+    try {
+      checkout = await payments.createCheckout({ orderId: order!.id, currency, amountCents: order!.amountCents, email: user.email });
+    } catch (err) {
+      // The order stays pending and unpaid; the person can simply try again.
+      req.log.error({ errorName: (err as Error).name }, 'checkout creation failed');
+      return reply.code(502).send({ error: 'Payment is unavailable right now. Please try again in a moment.' });
+    }
     await db.update(orders).set({ stripeSessionId: checkout.sessionId }).where(eq(orders.id, order!.id));
     return reply.code(201).send({ orderId: order!.id, checkoutUrl: checkout.url });
   });

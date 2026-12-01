@@ -51,7 +51,7 @@ export function useTestApp(opts: Partial<Parameters<typeof buildApp>[0]> = {}) {
   const { queue, jobs } = fakeQueue();
   const app = buildApp({ webOrigin: WEB_ORIGIN, db, payments: fake.payments, queue, authRateLimitMax: 1000, ...opts });
   afterAll(() => app.close());
-  return { app, db, checkouts: fake.checkouts, jobs };
+  return { app, db, checkouts: fake.checkouts, payments: fake.payments, jobs };
 }
 
 export const sidFrom = (setCookie: string | string[] | undefined) =>

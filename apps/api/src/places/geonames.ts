@@ -39,8 +39,8 @@ export function parseAdmin1(text: string): Map<string, string> {
 /** countryInfo.txt: ISO in column 0, name in 4, phone in 12. Countries without a phone code are skipped. */
 export function parseCountries(text: string): CountryRow[] {
   return rows(text).flatMap((c) => {
-    // "+1-809 and 1-829" → "1809": first group only, digits only.
-    const dialCode = (c[12] ?? '').split(' ')[0]!.replace(/\D/g, '');
+    // The phone column can include an area code: "+358-18", "+1-809 and 1-829". Keep the country code only.
+    const dialCode = (c[12] ?? '').split(/[-\s]/)[0]!.replace(/\D/g, '');
     return dialCode ? [{ code: c[0]!, name: c[4]!, dialCode }] : [];
   });
 }

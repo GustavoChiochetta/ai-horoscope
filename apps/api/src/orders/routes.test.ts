@@ -7,7 +7,16 @@ import { parseAdmin1, parseCities, parseCountries } from '../places/geonames.ts'
 import { savePlaces } from '../places/import.ts';
 import { sidFrom, useTestApp, validSignup } from '../test/app.ts';
 
-const { app, db, checkouts } = useTestApp();
+const { app, db, checkouts, payments } = useTestApp();
+
+// Simulates Stripe rejecting the request the way the SDK does (an error that carries an HTTP status).
+function useFailingCheckout() {
+  const original = payments.createCheckout;
+  payments.createCheckout = async () => {
+    throw Object.assign(new Error('Invalid API Key provided: sk_test_****'), { name: 'StripeAuthenticationError', statusCode: 401 });
+  };
+  return { restore: () => (payments.createCheckout = original) };
+}
 const MILAN = 3173435;
 const birth = { birthDate: '1990-07-15', birthTime: '14:30', placeId: MILAN };
 
@@ -49,6 +58,16 @@ describe('POST /orders', () => {
   it('charges R$29,90 to a Brazilian phone number', async () => {
     await createOrder(await signup({ phone: '+5511987654321' }), birth);
     expect(checkouts[0]).toMatchObject({ currency: 'brl', amountCents: 2990 });
+  });
+
+  it('answers 502 without leaking the provider error when Stripe fails', async () => {
+    const sid = await signup();
+    const failing = useFailingCheckout();
+    const res = await createOrder(sid, birth);
+    failing.restore();
+    expect(res.statusCode).toBe(502);
+    expect(res.body).not.toContain('Invalid API Key');
+    expect((await db.select().from(orders))[0]!.status).toBe('pending');
   });
 
   it('requires a session', async () => {

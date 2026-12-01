@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import type { Country } from '../api.ts';
-import { FieldError, inputClass } from './fields.tsx';
+import { controlClass, FieldError, inputClass } from './fields.tsx';
 
 /** Region of the browser language, e.g. "pt-BR" → "BR". Used as the default country. */
 export const browserRegion = (language = navigator.language) => language.split('-')[1]?.toUpperCase();
@@ -28,10 +28,10 @@ export function PhoneInput({ countries, onChange, error }: { countries: Country[
             setCode(e.target.value);
             emit(e.target.value, number);
           }}
-          className={`${inputClass} w-32 shrink-0`}
+          className={`${controlClass} w-28 shrink-0`}
         >
           {countries.map((c) => (
-            <option key={c.code} value={c.code}>{`${c.name} (+${c.dialCode})`}</option>
+            <option key={c.code} value={c.code}>{`+${c.dialCode} ${c.name}`}</option>
           ))}
         </select>
         <input

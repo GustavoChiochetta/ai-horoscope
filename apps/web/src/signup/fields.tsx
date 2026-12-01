@@ -1,8 +1,9 @@
 import { useId } from 'react';
 
 // Shared look for form controls. 44px min height for touch, 16px text so iOS does not zoom on focus.
-export const inputClass =
-  'min-h-11 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 text-base text-slate-100 placeholder:text-slate-500 focus:border-violet-400 focus:outline-none aria-invalid:border-rose-400';
+export const controlClass =
+  'min-h-11 rounded-lg border border-slate-700 bg-slate-900 px-3 text-base text-slate-100 placeholder:text-slate-500 focus:border-violet-400 focus:outline-none aria-invalid:border-rose-400';
+export const inputClass = `${controlClass} w-full min-w-0`;
 
 type TextFieldProps = React.InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string };
 

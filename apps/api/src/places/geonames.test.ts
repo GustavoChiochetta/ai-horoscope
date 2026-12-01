@@ -23,7 +23,7 @@ describe('geonames parsers', () => {
     expect(parseCountries(COUNTRIES)).toEqual([
       { code: 'IT', name: 'Italy', dialCode: '39' },
       { code: 'BR', name: 'Brazil', dialCode: '55' },
-      { code: 'DO', name: 'Dominican Republic', dialCode: '1809' },
+      { code: 'DO', name: 'Dominican Republic', dialCode: '1' },
     ]);
   });
 

@@ -34,8 +34,10 @@ export function buildApp(opts: AppOptions) {
     if (err instanceof ZodError) {
       return reply.code(400).send({ error: 'Invalid input', fields: z.flattenError(err).fieldErrors });
     }
-    const status = (err as { statusCode?: number }).statusCode;
-    if (status && status < 500) return reply.send(err);
+    // Pass through only Fastify's own client errors (bad JSON, 415, …) and the rate limit's 429. Other libraries
+    // set statusCode too (Stripe uses 401 for a bad key) and must not leak their message or status to the browser.
+    const { statusCode: status, code } = err as { statusCode?: number; code?: string };
+    if (status && status < 500 && (code?.startsWith('FST_') || status === 429)) return reply.send(err);
     // Never log the error itself: Drizzle query errors embed the query params (email, phone, password hash).
     const { name, cause } = err as { name?: string; cause?: { code?: string } };
     req.log.error({ errorName: name, dbCode: cause?.code }, 'unhandled error');

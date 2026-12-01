@@ -28,14 +28,16 @@ Close these before the milestone that depends on them; record each as an ADR in 
 - [x] Email provider behind n8n → **Resend** → M7
 - [ ] Business/tax setup in Italy (Partita IVA, VAT, Brazil sales) → ask an accountant before M9
 
-## M2 — Data model & accounts
-- Postgres schema + migrations: `users`, `birth_data`, `orders`, `charts`, `reports`.
-- Password hashing (argon2id), session auth, login/logout, password rules.
-- Shared validation schemas (zod) for API and web.
-- GDPR basics: privacy policy link, consent checkbox, data-deletion path planned.
-- **Done when:** a user can be created and log in via API; tests ≥ 80%.
+## M2 — Data model & accounts ✅ (2026-12-01)
+Spec (approved): vault `projects/ai-horoscope/specs/m2-accounts.md` · Plan: [tasks/plan.md](../tasks/plan.md) · Tasks: [tasks/todo.md](../tasks/todo.md).
+- Postgres schema + migrations (Drizzle): `users`, `sessions`. (`birth_data` and `orders` → M3, `charts` → M4, `reports` → M6.)
+- Password hashing (argon2id, Node built-in), server-side sessions in an `HttpOnly` cookie, signup/login/logout/`/me`.
+- Shared validation schemas (zod) in `packages/shared` for API and web.
+- Rate limit on signup + login (10/min/IP).
+- **Done when:** a user can be created and log in via API; tests ≥ 80%; `/thermo-nuclear-code-quality-review` and `/security-review` findings fixed.
 
 ## M3 — Signup modal & payment
+- Tables: `birth_data`, `orders` (moved from M2). GDPR consent checkbox + privacy policy link in the modal.
 - Landing CTA opens the modal: email + confirm, phone, name, surname, date of birth, birth time, birth location (searchable select), password + confirm.
 - Location search returns coordinates **and timezone** (needed for an accurate chart).
 - Redirect to the gateway's hosted checkout (no card data touches our servers).
@@ -71,6 +73,7 @@ Close these before the milestone that depends on them; record each as an ADR in 
 
 ## M9 — Launch hardening
 - Full security review (OWASP top 10, rate limiting, CSRF, headers, secrets, dependency audit).
+- Rate limit behind the proxy: set Fastify `trustProxy` to the real proxy address (today all users behind Docker/proxy share one bucket); Redis store if more than one API instance.
 - Legal: privacy policy, terms, cookie consent, GDPR data export/deletion.
 - Observability (logs, error tracking), backups, production deploy.
 - **Done when:** a real €5 payment produces a delivered report in production.

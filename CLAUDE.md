@@ -35,11 +35,15 @@ Web app: a user enters birth data, pays a one-off fee (€5 / R$29.90), and rece
 - `apps/web` — React 19 + Vite 8 + Tailwind CSS 4. Dev server proxies `/api/*` to the API.
 - Tests: Vitest 5 (+ Testing Library and jsdom on the web).
 - Infra (dev): `docker-compose.yml` — Postgres 18 with pgvector, Redis 8 (for BullMQ), and the API.
-- Decided, not installed yet: BullMQ (jobs), Stripe Checkout (payments), astronomy-engine + own house math (charts, no outside astrology API), Claude Sonnet 5.5 via `@anthropic-ai/sdk` (report), n8n + Resend (email), OpenAI `text-embedding-3-small` (RAG embeddings), Drizzle ORM, Meta WhatsApp Cloud API, GeoNames `cities1000` (birth places). Install each only in its milestone; see `docs/milestones.md`.
+- Installed (M2): Drizzle ORM + `postgres` driver (schema `apps/api/src/db/schema.ts`, SQL migrations `apps/api/drizzle/`), `@fastify/cookie`, `@fastify/rate-limit`, zod 4. Passwords use Node's built-in `crypto.argon2` (no package).
+- `packages/shared` — zod schemas shared by API and web, imported as `.ts` source (`@ai-horoscope/shared`).
+- Decided, not installed yet: BullMQ (jobs), Stripe Checkout (payments), astronomy-engine + own house math (charts, no outside astrology API), Claude Sonnet 5.5 via `@anthropic-ai/sdk` (report), n8n + Resend (email), OpenAI `text-embedding-3-small` (RAG embeddings), Meta WhatsApp Cloud API, GeoNames `cities1000` (birth places). Install each only in its milestone; see `docs/milestones.md`.
 
 ## Commands
 ```bash
+cp .env.example .env            # required: API exits without DATABASE_URL
 docker compose up -d db redis   # infra only
+npm run db:migrate -w apps/api  # apply migrations (also runs on container start)
 npm run dev:api                 # http://localhost:3001/health
 npm run dev:web                 # http://localhost:5173
 npm run typecheck && npm test && npm run build

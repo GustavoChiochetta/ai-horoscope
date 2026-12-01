@@ -1,10 +1,21 @@
+import Stripe from 'stripe';
 import { buildApp } from './app.ts';
 import { createDb } from './db/client.ts';
+import { createStripePayments } from './payments/stripe.ts';
 
-if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required');
+const env = (name: string) => {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is required (see .env.example)`);
+  return value;
+};
 
-const db = createDb(process.env.DATABASE_URL);
-const app = buildApp({ webOrigin: process.env.WEB_ORIGIN ?? 'http://localhost:5173', db });
+const webOrigin = process.env.WEB_ORIGIN ?? 'http://localhost:5173';
+const db = createDb(env('DATABASE_URL'));
+const payments = createStripePayments(new Stripe(env('STRIPE_SECRET_KEY')), {
+  webhookSecret: env('STRIPE_WEBHOOK_SECRET'),
+  webOrigin,
+});
+const app = buildApp({ webOrigin, db, payments });
 
 await app.listen({
   port: Number(process.env.API_PORT ?? 3001),

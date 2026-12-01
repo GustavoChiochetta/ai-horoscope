@@ -6,10 +6,13 @@ import { z, ZodError } from 'zod';
 import type { Db } from './db/client.ts';
 import { authRoutes } from './auth/routes.ts';
 import { placeRoutes } from './places/routes.ts';
+import { orderRoutes } from './orders/routes.ts';
+import type { Payments } from './payments/stripe.ts';
 
 type AppOptions = {
   webOrigin: string;
   db: Db;
+  payments: Payments;
   logger?: FastifyServerOptions['logger'];
   authRateLimitMax?: number; // per IP per minute on signup and login
 };
@@ -39,6 +42,7 @@ export function buildApp(opts: AppOptions) {
   app.get('/health', async () => ({ status: 'ok' }));
   app.register(authRoutes, { db: opts.db, rateLimitMax: opts.authRateLimitMax ?? 10 });
   app.register(placeRoutes, { db: opts.db });
+  app.register(orderRoutes, { db: opts.db, payments: opts.payments });
 
   return app;
 }

@@ -5,9 +5,7 @@ import { loginSchema, signupSchema } from '@ai-horoscope/shared';
 import type { Db } from '../db/client.ts';
 import { users, type User } from '../db/schema.ts';
 import { DUMMY_HASH, hashPassword, verifyPassword } from './password.ts';
-import { createSession, deleteSession, findUserBySession } from './session.ts';
-
-const COOKIE = 'sid';
+import { createSession, currentUser, deleteSession, SESSION_COOKIE as COOKIE } from './session.ts';
 
 export function toPublicUser(u: User) {
   return { id: u.id, email: u.email, phone: u.phone, firstName: u.firstName, lastName: u.lastName, createdAt: u.createdAt };
@@ -63,8 +61,7 @@ export async function authRoutes(app: FastifyInstance, { db, rateLimitMax }: { d
   });
 
   app.get('/me', async (req, reply) => {
-    const token = req.cookies[COOKIE];
-    const user = token ? await findUserBySession(db, token) : null;
+    const user = await currentUser(db, req);
     if (!user) return reply.code(401).send({ error: 'Not logged in' });
     return toPublicUser(user);
   });

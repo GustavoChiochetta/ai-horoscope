@@ -1,5 +1,6 @@
 import { afterAll } from 'vitest';
 import { buildApp } from '../app.ts';
+import type { CheckoutInput, Payments } from '../payments/stripe.ts';
 import { useTestDb } from './db.ts';
 
 export const WEB_ORIGIN = 'http://localhost:5173';
@@ -15,12 +16,28 @@ export const validSignup = {
   acceptTerms: true,
 };
 
+/** Records checkouts instead of calling Stripe. Webhook tests replace `parseWebhook`. */
+export function fakePayments() {
+  const checkouts: CheckoutInput[] = [];
+  const payments: Payments = {
+    async createCheckout(input) {
+      checkouts.push(input);
+      return { sessionId: `cs_test_${checkouts.length}`, url: `https://checkout.stripe.test/${input.orderId}` };
+    },
+    parseWebhook() {
+      throw new Error('fake payments: parseWebhook not configured');
+    },
+  };
+  return { payments, checkouts };
+}
+
 /** App wired to the test database; tables are emptied before every test. */
 export function useTestApp(opts: Partial<Parameters<typeof buildApp>[0]> = {}) {
   const db = useTestDb();
-  const app = buildApp({ webOrigin: WEB_ORIGIN, db, authRateLimitMax: 1000, ...opts });
+  const fake = fakePayments();
+  const app = buildApp({ webOrigin: WEB_ORIGIN, db, payments: fake.payments, authRateLimitMax: 1000, ...opts });
   afterAll(() => app.close());
-  return { app, db };
+  return { app, db, checkouts: fake.checkouts };
 }
 
 export const sidFrom = (setCookie: string | string[] | undefined) =>

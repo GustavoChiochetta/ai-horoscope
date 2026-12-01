@@ -1,7 +1,7 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { useTestDb } from '../test/db.ts';
-import { sessions, users } from './schema.ts';
+import { places, sessions, users } from './schema.ts';
 
 const db = useTestDb();
 
@@ -31,6 +31,15 @@ describe('schema', () => {
   it('rejects a duplicate email', async () => {
     await db.insert(users).values(user);
     await expect(db.insert(users).values(user)).rejects.toThrow();
+  });
+
+  it('finds places by trigram similarity on search_names', async () => {
+    await db.insert(places).values({
+      id: 3173435, name: 'Milan', asciiName: 'Milan', searchNames: 'milan milano mailand',
+      region: 'Lombardy', countryCode: 'IT', lat: 45.46, lon: 9.19, timezone: 'Europe/Rome', population: 1371498,
+    });
+    const rows = await db.select({ id: places.id }).from(places).where(sql`${places.searchNames} % 'milano'`);
+    expect(rows).toEqual([{ id: 3173435 }]);
   });
 
   it('deletes sessions when their user is deleted', async () => {

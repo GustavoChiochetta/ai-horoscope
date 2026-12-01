@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { char, doublePrecision, index, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 // Column names are snake_case in SQL via the `casing: 'snake_case'` option.
 
@@ -33,4 +33,29 @@ export const sessions = pgTable(
   (t) => [index().on(t.userId)],
 );
 
+// Imported from GeoNames (cities1000 + admin1 + countryInfo) by `npm run places:import`.
+export const countries = pgTable('countries', {
+  code: char({ length: 2 }).primaryKey(),
+  name: text().notNull(),
+  dialCode: text().notNull(), // without "+", e.g. "39"
+});
+
+export const places = pgTable(
+  'places',
+  {
+    id: integer().primaryKey(), // GeoNames id
+    name: text().notNull(),
+    asciiName: text().notNull(),
+    searchNames: text().notNull(), // lowercased, accent-free: name + ascii name + alternate names
+    region: text(),
+    countryCode: char({ length: 2 }).notNull(),
+    lat: doublePrecision().notNull(),
+    lon: doublePrecision().notNull(),
+    timezone: text().notNull(), // IANA id
+    population: integer().notNull(),
+  },
+  (t) => [index('places_search_names_trgm').using('gin', t.searchNames.op('gin_trgm_ops'))],
+);
+
 export type User = typeof users.$inferSelect;
+export type Place = typeof places.$inferSelect;

@@ -4,7 +4,7 @@ Single source of truth for MVP scope and order. Vault project home: `~/projetos/
 
 Every milestone follows **Spec → Plan → Execute**, ends with coverage ≥ 80%, `/thermo-nuclear-code-quality-review`, `/security-review`, and a check at mobile (360px), tablet (768px) and desktop widths for any UI it touches.
 
-**MVP goal:** a visitor fills the form, pays €2 / R$10, and within minutes receives a birth chart report by email and WhatsApp, also visible on their account page.
+**MVP goal:** a visitor fills the form, pays €5 / R$29.90, and within minutes receives a birth chart report by email and WhatsApp, also visible on their account page.
 
 ---
 
@@ -12,16 +12,21 @@ Every milestone follows **Spec → Plan → Execute**, ends with coverage ≥ 80
 - Monorepo (npm workspaces), `apps/api` (Fastify), `apps/web` (React + Vite + Tailwind), Docker Compose (Postgres + pgvector, Redis).
 - Coverage threshold 80% enforced in both apps. CLAUDE.md and vault project created.
 
-## M1 — Open decisions (spec only, no code)
-Close these before the milestone that depends on them; record each as an ADR in the vault.
-- [ ] Payment gateway (needs EUR card + ideally BRL/Pix; fees at a €2 ticket matter) → M3
-- [ ] Astrology chart API, or a local ephemeris library → M4
-- [ ] LLM + embeddings provider; cost per report → M5/M6
-- [ ] Books for RAG: which ones and licensing → M5
-- [ ] Email channel ("n8s" in the brief — confirm: n8n workflow? an email provider?) → M7
-- [ ] WhatsApp delivery (WhatsApp Business API provider, template approval, cost) → M7
-- [ ] ORM / migrations tool → M2
-- [ ] Unit economics: gateway fee + API + LLM + WhatsApp per report must stay well under €2
+## M1 — Open decisions (spec only, no code) 🟡
+Close these before the milestone that depends on them; record each as an ADR in the vault (`projects/ai-horoscope/decisions/`). Research with costs and sources: vault `research/2026-12-01-m1-open-decisions.md`.
+- [x] Payment gateway → **Stripe Checkout** (EUR cards + Pix in BRL) → M3
+- [x] Chart calculation → **astronomy-engine (MIT) + our own Ascendant/MC/Placidus code**, no outside API → M4
+- [x] LLM → **Claude Sonnet 5.5** (~$0.10/report); compare with Haiku 5.5 before launch → M6
+- [x] Email channel → **n8n** workflows ("n8s" in the brief), called by the worker → M7
+- [x] Price → **€5 / R$29.90** (was €2 / R$10)
+- [x] Unit economics → margin ≈ €3.65 per €5 Italian card sale (VAT 22% and Stripe fee are the biggest costs)
+- [x] ORM / migrations → **Drizzle ORM + drizzle-kit** → M2
+- [x] Embeddings → **OpenAI `text-embedding-3-small`** (1536 dims, pgvector) → M5
+- [x] Books for RAG → **public-domain books only** to start → M5
+- [x] WhatsApp → **Meta WhatsApp Cloud API**, utility template with a report link → M7
+- [x] Birth place search → **GeoNames `cities1000`** import (coordinates + IANA timezone) → M3
+- [x] Email provider behind n8n → **Resend** → M7
+- [ ] Business/tax setup in Italy (Partita IVA, VAT, Brazil sales) → ask an accountant before M9
 
 ## M2 — Data model & accounts
 - Postgres schema + migrations: `users`, `birth_data`, `orders`, `charts`, `reports`.
@@ -68,7 +73,7 @@ Close these before the milestone that depends on them; record each as an ADR in 
 - Full security review (OWASP top 10, rate limiting, CSRF, headers, secrets, dependency audit).
 - Legal: privacy policy, terms, cookie consent, GDPR data export/deletion.
 - Observability (logs, error tracking), backups, production deploy.
-- **Done when:** a real €2 payment produces a delivered report in production.
+- **Done when:** a real €5 payment produces a delivered report in production.
 
 ## After MVP
 - Subscription (recurring readings), more report types.

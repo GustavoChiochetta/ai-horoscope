@@ -1,6 +1,6 @@
 # AI Horoscope
 
-Web app: enter your birth data, pay once (€2 / R$10), and receive your full birth chart explained, by email, WhatsApp and on your account page.
+Web app: enter your birth data, pay once (€5 / R$29.90), and receive your full birth chart explained, by email, WhatsApp and on your account page.
 
 Status: MVP in progress. Milestones: [docs/milestones.md](docs/milestones.md).
 

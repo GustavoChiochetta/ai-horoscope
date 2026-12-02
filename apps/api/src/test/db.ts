@@ -5,7 +5,7 @@ import { createDb } from '../db/client.ts';
 export function useTestDb() {
   const db = createDb(process.env.DATABASE_URL!);
   beforeEach(async () => {
-    await db.execute('truncate table users, sessions, orders, places, countries cascade');
+    await db.execute('truncate table users, sessions, orders, charts, places, countries cascade');
   });
   afterAll(async () => {
     await db.$client.end();

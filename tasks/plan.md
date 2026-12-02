@@ -49,7 +49,7 @@ T12 README, env, Docker, reviews, PR
 - [x] T8: Web shell (API client, pages, footer)
 - [x] T9: `PhoneInput` + `PlaceCombobox`
 - [x] T10: `SignupModal` end to end
-- [ ] T11: Browser checks at 360 / 768 / desktop
+- [x] T11: Browser checks at 360 / 768 / desktop
 ### Checkpoint C: all spec success criteria met
 - [ ] T12: README, env, Docker, reviews, PR
 

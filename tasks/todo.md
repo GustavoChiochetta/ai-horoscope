@@ -3,7 +3,7 @@
 Plan: [plan.md](plan.md). Spec: vault `projects/ai-horoscope/specs/m3-signup-payment.md`. Branch: `milestone/m3-signup-payment`.
 Every task: `npm run typecheck && npm test` green, coverage ≥ 80%, before it is checked. Commit after each task on the branch.
 
-**Status 2026-12-01:** T1–T10 done. Checkpoint A done (172,220 places, search p95 13 ms). T11: layout, sign-up, place search, logged-in mode and the payment-unavailable message checked at 375 / 768 / 1024 px with a dummy Stripe key; it found and fixed 3 bugs. **Blocked on Gustavo's Stripe test keys + Stripe CLI:** Checkpoint B and the real test payment in T11.
+**Status 2026-12-01:** T1–T10 done. Checkpoint A done (172,220 places, search p95 13 ms). T11: layout, sign-up, place search, logged-in mode and the payment-unavailable message checked at 375 / 768 / 1024 px with a dummy Stripe key; it found and fixed 3 bugs. 2026-12-02: real Stripe test payment done (Checkpoint B + T11): signup modal at 375 px → Stripe sandbox Checkout €5.00 → test card → success page "Payment received" → order `paid`, birth UTC 12:30Z, one `reports` job; the event delivered 3 times (2 resends) → still one job.
 
 ## Phase 1: `places`
 
@@ -103,9 +103,9 @@ Every task: `npm run typecheck && npm test` green, coverage ≥ 80%, before it i
 **Scope:** M
 
 ### Checkpoint B (needs Gustavo's Stripe test keys + Stripe CLI)
-- [ ] `stripe listen --forward-to localhost:3001/webhooks/stripe` running; create an order via `curl`, pay with `4242 4242 4242 4242` on the returned URL → order `paid`, one job in Redis
-- [ ] `stripe events resend <id>` → still one job
-- [ ] Commit `orders` on the branch
+- [x] `stripe listen --forward-to localhost:3001/webhooks/stripe` running; create an order via `curl`, pay with `4242 4242 4242 4242` on the returned URL → order `paid`, one job in Redis
+- [x] `stripe events resend <id>` → still one job
+- [x] Commit `orders` on the branch
 
 ## Phase 3: `signup-ui`
 
@@ -149,8 +149,8 @@ Every task: `npm run typecheck && npm test` green, coverage ≥ 80%, before it i
 **Description:** Run API + web + `stripe listen`; in the browser pane go through the full flow with test card `4242 4242 4242 4242` at mobile (375), tablet (768) and desktop; fix layout issues found.
 
 **Acceptance criteria:**
-- [ ] Full flow ends with order `paid` and one job.
-- [ ] At each width: no horizontal scroll (`scrollWidth === clientWidth`), interactive elements ≥ 44px tall, modal fully usable, Esc closes it, keyboard-only flow works.
+- [x] Full flow ends with order `paid` and one job.
+- [x] At each width: no horizontal scroll (`scrollWidth === clientWidth`), interactive elements ≥ 44px tall, modal fully usable, Esc closes it, keyboard-only flow works.
 
 **Verification:** screenshots + JS checks in the browser pane
 **Dependencies:** T7, T10, Stripe keys
@@ -158,14 +158,14 @@ Every task: `npm run typecheck && npm test` green, coverage ≥ 80%, before it i
 **Scope:** S–M
 
 ### Checkpoint C
-- [ ] Every success criterion in the spec checked
-- [ ] Gates green, coverage ≥ 80% in every workspace
+- [x] Every success criterion in the spec checked (except the thermo-nuclear review, in T12)
+- [x] Gates green, coverage ≥ 80% in every workspace
 
 ## Task 12: README, env, Docker, reviews, PR
 **Description:** README (import, Stripe CLI, new env vars, Redis now required for the API), `.env.example` (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`), compose passes Stripe env to the `api` service; Gustavo runs `/thermo-nuclear-code-quality-review` and `/security-review` (or Claude runs the latter), fixes; vault updated; push branch; `gh pr create` to `main` with spec/plan links and verification list. Gustavo merges.
 
 **Acceptance criteria:**
-- [ ] README steps work from a fresh clone (with Gustavo's keys).
+- [x] README steps work from a fresh clone (with Gustavo's keys).
 - [ ] Both reviews run, findings fixed or recorded; PR open, not merged by Claude.
 
 **Verification:** follow README literally; `gh pr view`

@@ -36,8 +36,8 @@ Spec (approved): vault `projects/ai-horoscope/specs/m2-accounts.md` · Plan: [ta
 - Rate limit on signup + login (10/min/IP).
 - **Done when:** a user can be created and log in via API; tests ≥ 80%; `/thermo-nuclear-code-quality-review` and `/security-review` findings fixed.
 
-## M3 — Signup modal & payment ✅ (reviews done; PR #1 waiting for Gustavo's merge)
-Spec (approved): vault `projects/ai-horoscope/specs/m3-signup-payment.md` · Plan: [tasks/plan.md](../tasks/plan.md) · Tasks: [tasks/todo.md](../tasks/todo.md) · Branch: `milestone/m3-signup-payment`.
+## M3 — Signup modal & payment ✅ (2026-12-02, PR #1 merged)
+Spec (approved): vault `projects/ai-horoscope/specs/m3-signup-payment.md` · Plan: [tasks/archive/m3-plan.md](../tasks/archive/m3-plan.md) · Tasks: [tasks/archive/m3-todo.md](../tasks/archive/m3-todo.md) · Branch: `milestone/m3-signup-payment`.
 - Tables: `birth_data`, `orders` (moved from M2). GDPR consent checkbox + privacy policy link in the modal.
 - Landing CTA opens the modal: email + confirm, phone, name, surname, date of birth, birth time, birth location (searchable select), password + confirm.
 - Location search returns coordinates **and timezone** (needed for an accurate chart).
@@ -46,7 +46,8 @@ Spec (approved): vault `projects/ai-horoscope/specs/m3-signup-payment.md` · Pla
 - Decide and document: account created before payment (status `pending`) or after it succeeds.
 - **Done when:** a test-mode payment creates a paid order and exactly one job; modal usable at 360px with on-screen keyboard.
 
-## M4 — Chart calculation
+## M4 — Chart calculation ✅ (reviews done; PR #2 waiting for Gustavo's merge)
+Spec (approved): vault `projects/ai-horoscope/specs/m4-chart-calculation.md` · Plan: [tasks/plan.md](../tasks/plan.md) · Tasks: [tasks/todo.md](../tasks/todo.md) · Branch: `milestone/m4-chart-calculation`.
 - Call the chosen astrology API (or library) with birth data; validate and store the chart JSON.
 - Normalize: planets → sign, house, degree; houses; aspects if available.
 - **Done when:** known reference birth data produces the expected placements in a test.

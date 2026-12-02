@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
-import { char, check, date, doublePrecision, index, integer, pgTable, text, time, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { char, check, date, doublePrecision, index, integer, jsonb, pgTable, text, time, timestamp, uuid } from 'drizzle-orm/pg-core';
+import type { Chart } from '@ai-horoscope/shared';
 
 // Column names are snake_case in SQL via the `casing: 'snake_case'` option.
 
@@ -93,6 +94,16 @@ export const orders = pgTable(
     check('orders_currency_check', sql`${t.currency} in ('eur', 'brl')`),
   ],
 );
+
+// One natal chart per paid order. engine_version lets a later maths fix recompute old charts on purpose.
+export const charts = pgTable('charts', {
+  orderId: uuid()
+    .primaryKey()
+    .references(() => orders.id, { onDelete: 'cascade' }),
+  data: jsonb().$type<Chart>().notNull(),
+  engineVersion: text().notNull(),
+  createdAt,
+});
 
 export type User = typeof users.$inferSelect;
 export type Order = typeof orders.$inferSelect;

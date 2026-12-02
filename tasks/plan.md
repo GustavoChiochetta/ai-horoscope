@@ -1,72 +1,59 @@
-# Implementation Plan: M3 — Signup modal & payment
+# Implementation Plan: M4 — Chart calculation
 
-Spec (approved 2026-12-01): vault `~/projetos/second-brain/projects/ai-horoscope/specs/m3-signup-payment.md`.
-Branch: `milestone/m3-signup-payment` → PR to `main`, merged by Gustavo.
-Task checklist: [tasks/todo.md](todo.md). Previous milestone: [archive/m2-plan.md](archive/m2-plan.md).
+Spec (approved 2026-12-02): vault `~/projetos/second-brain/projects/ai-horoscope/specs/m4-chart-calculation.md`.
+Branch: `milestone/m4-chart-calculation` → PR to `main`, merged by Gustavo.
+Task checklist: [tasks/todo.md](todo.md). Previous milestone: [archive/m3-plan.md](archive/m3-plan.md).
 
 ## Overview
-Three modules in order: `places` (GeoNames import + search API), `orders` (orders table, Stripe Checkout, signed webhook, one BullMQ job per paid order), `signup-ui` (responsive modal, place combobox, phone picker, result pages). Cards only, €5 / R$29.90 chosen by the phone's country code.
+A pure `computeChart({ utc, lat, lon })` in `apps/api/src/chart/` built on `astronomy-engine`: 10 planets + mean North Node (sign, degree, house, retrograde), Ascendant, MC, Placidus cusps (Whole Sign above ~66°), five major aspects. `saveChartForOrder` stores it in a new `charts` table for paid orders. A `npm run chart` dev command prints any chart. The M6 worker will call it.
 
 ## Architecture decisions
-- **No `unaccent` extension.** The import precomputes `search_names` (lowercased, accents removed with `normalize('NFD')`) and the API normalizes `q` the same way in JS. Only `pg_trgm` is needed, created in migration `0001` (`CREATE EXTENSION IF NOT EXISTS pg_trgm`; the Docker Postgres user is a superuser).
-- **Import uses the system `unzip`** (present on macOS and in Alpine/busybox) through `child_process`, so no zip dependency. The parser is a pure function over lines, tested with a small fixture; the script only downloads, unzips and calls it.
-- **External services are injected into `buildApp`:** `payments` (`createCheckout`, `parseWebhook`) and `queue` (`enqueueReport`). Tests pass fakes; `server.ts` passes the real Stripe and BullMQ ones. One extra test runs the real BullMQ queue against Redis to prove `jobId` dedupe.
-- **Raw body only on the webhook:** the webhook route lives in its own Fastify plugin that registers an `application/json` parser with `parseAs: 'buffer'`, so the rest of the API keeps normal JSON parsing.
-- **Prices and currency rule in `packages/shared`** (`PRICES`, `currencyForPhone`), used by the API (amount sent to Stripe) and the web (button label). The client never sends an amount.
-- **Birth time → UTC with Node's built-in `Temporal`**, types already in TypeScript 7 (checked).
-- **Web routing:** a `switch` on `location.pathname` for five fixed paths. No router dependency.
-- **Headless UI** `Dialog` (focus trap, Esc, scroll lock) and `Combobox` (place search). React 19 is within its peer range (checked).
+- **Reference data first.** The risk in M4 is wrong maths, not wiring. Task 2 collects the expected values before any calculation is written, so each calculation task is test-first against an outside source.
+  - Planets: NASA JPL Horizons API (`ssd.jpl.nasa.gov/api/horizons.api`, observer table, quantity 31 = apparent ecliptic longitude of date), geocentric. Public domain, plain HTTPS GET.
+  - Ascendant, MC, cusps, mean node: Astrodienst's free chart (astro.com) read in the browser pane. Fallback if the site blocks automation: Gustavo reads the 4 charts and pastes the numbers, or we use astro-seek.com.
+- **Degrees everywhere**, trig through small `sind/cosd/tand/atan2d` helpers in one file, so no radian bugs leak into callers.
+- **`computeChart` is pure** (no DB, no clock, no network). `save.ts` is the only part that touches the database.
+- **Chart JSON schema in `packages/shared`** (zod), so M6 and later the web read the same contract. The API validates every chart before saving.
+- **`charts` table keyed by `order_id`** with `engine_version`, so a later fix can recompute old charts on purpose.
+- **Retrograde from a ±12 h longitude difference**, normalized across 0°/360°. No extra API.
 
 ## Dependency graph
 ```
-T1 shared orders schema + prices ─────────────────────────────┐
-T2 places/countries tables (migration 0001, pg_trgm)          │
- └─ T3 GeoNames parser + import script                        │
-     └─ T4 GET /places, GET /countries                        │
-T5 orders table + birth time → UTC (needs T2 for place FK)    │
- └─ T6 POST /orders, GET /orders/:id + Stripe adapter ◀───────┤
-     └─ T7 webhook + BullMQ queue (idempotent)                │
-T8 web shell: api client, pages, footer ◀─────────────────────┘
- └─ T9 PhoneInput + PlaceCombobox (needs T4)
-     └─ T10 SignupModal end to end (needs T6)
-         └─ T11 browser checks 360/768/desktop with Stripe test mode (needs T7 + Stripe keys)
-T12 README, env, Docker, reviews, PR
+T1 shared chart schema + names
+T2 reference fixtures (Horizons + Astrodienst)
+ ├─ T3 bodies: longitudes, retrograde, mean node
+ └─ T4 angles + houses: ASC, MC, Placidus, Whole Sign fallback, house lookup
+      └─ T5 aspects + computeChart (needs T1, T3, T4)
+           ├─ T6 charts table + saveChartForOrder
+           └─ T7 `npm run chart` dev command
+T8 README, CLAUDE.md, reviews, PR
 ```
 
 ## Task list
-### Phase 1: `places`
-- [x] T1: Shared order schema, prices, currency rule
-- [x] T2: `places` + `countries` tables (migration `0001`)
-- [x] T3: GeoNames parser + `places:import` script
-- [x] T4: `GET /places`, `GET /countries`
-### Checkpoint A: place search works on the real import
-### Phase 2: `orders`
-- [x] T5: `orders` table + birth time → UTC
-- [x] T6: `POST /orders`, `GET /orders/:id`, Stripe Checkout adapter
-- [x] T7: Stripe webhook + BullMQ `reports` queue
-### Checkpoint B: paid test order → exactly one job (needs Gustavo's Stripe test keys + Stripe CLI)
-### Phase 3: `signup-ui`
-- [x] T8: Web shell (API client, pages, footer)
-- [x] T9: `PhoneInput` + `PlaceCombobox`
-- [x] T10: `SignupModal` end to end
-- [x] T11: Browser checks at 360 / 768 / desktop
-### Checkpoint C: all spec success criteria met
-- [x] T12: README, env, Docker, reviews, PR
+### Phase 1: Proof of correctness
+- [x] T1: Shared chart schema and names
+- [x] T2: Reference fixtures for 4 births
+- [x] T3: Bodies (longitudes, retrograde, mean node)
+- [x] T4: Angles and houses
+### Checkpoint A: every reference value within tolerance
+### Phase 2: Product wiring
+- [x] T5: Aspects + `computeChart`
+- [x] T6: `charts` table + `saveChartForOrder`
+- [x] T7: `npm run chart` dev command
+### Checkpoint B: all spec success criteria met
+- [x] T8: README, CLAUDE.md, reviews, PR
 
 ## Risks and mitigations
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Gustavo's Stripe test keys / Stripe CLI not ready by Checkpoint B | High | Everything before is tested with fakes and Stripe's signing helper. Gustavo: `brew install stripe/stripe-cli/stripe`, `stripe login`, put `STRIPE_SECRET_KEY` (test, `sk_test_…`) and the `whsec_…` from `stripe listen` in `.env`. Claude never types the keys. |
-| GeoNames file layout differs from expectations (column order, `countryInfo` phone column) | Med | T3 parses by documented column index and checks a sample of real rows (Milan, São Paulo) after import. |
-| Trigram search too slow or ranks badly on ~130k rows with alternate names | Med | GIN `gin_trgm_ops` index; rank by similarity then population; success criterion is p95 < 100 ms locally. Fallback: prefix search on `ascii_name` first. |
-| `pg_trgm` needs superuser in production | Low | Fine in Docker dev; note for M9 hosting choice. |
-| Rate limit (10/min per IP) trips during manual testing, since Vite's proxy sends every request from 127.0.0.1 | Low | Known M2 limit. Restart the API to reset the in-memory counter if it trips. |
-| Headless UI combobox + native date/time inputs behave differently on iOS Safari | Med | T11 checks in the browser pane at mobile size; native pickers are the most reliable choice on phones. |
-| Webhook and enqueue are not atomic | Low | Conditional `pending → paid` update, then enqueue whenever the order is `paid` with `jobId = order id`. A crash between them is fixed by Stripe's retry; duplicates are ignored by BullMQ. |
+| Astrodienst blocks automated reading or requires an account | Med | Fallbacks listed above; the values needed are 4 charts × 14 numbers. |
+| Placidus iteration off near the horizon or high latitudes (above ~60°, cusps get unstable) | High | Reference births include Tromsø (Whole Sign) and Sydney; iteration capped with a convergence check; unit tests at 60° and 66°. |
+| Different conventions: Horizons gives apparent longitudes; astrology sites may use true/mean nodes, topocentric vs geocentric | Med | Spec fixes geocentric apparent planets and **mean** node; fixtures record which setting each source used. |
+| Time scale (UTC vs TT/ΔT) | Low | `astronomy-engine` converts UTC→TT internally; Horizons queries are made in UT. |
+| Sidereal time sign or longitude east/west confusion | Med | Sydney (east) and São Paulo (west) both in the references. |
 
 ## Parallelization
-`places` (T2–T4) and T5 are independent; T8 can start any time. Everything else is sequential. One session is fine.
+T3 and T4 are independent once T2 exists. One session is fine.
 
 ## Needs from Gustavo
-- Before Checkpoint B: Stripe CLI installed and logged in; test keys in `.env`.
-- At T3: OK to download GeoNames (already approved in the spec).
+Nothing unless Astrodienst blocks the browser; then the 4 charts' numbers (I'll say exactly which).

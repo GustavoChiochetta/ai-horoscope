@@ -89,6 +89,3 @@ export const REFERENCE_BIRTHS: ReferenceBirth[] = [
     cusps: [330, 0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300],
   },
 ];
-
-/** Smallest angular difference in degrees, across the 0°/360° wrap. */
-export const angularDiff = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);

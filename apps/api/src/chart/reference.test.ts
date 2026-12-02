@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { toUtc } from '../orders/birth-time.ts';
-import { angularDiff, REFERENCE_BIRTHS } from './reference.ts';
+import { angularDiff } from './math.ts';
+import { REFERENCE_BIRTHS } from './reference.ts';
 
 describe('reference births', () => {
   it.each(REFERENCE_BIRTHS)('$name: UTC matches the local time and timezone', ({ local, utc }) => {

@@ -17,3 +17,6 @@ export const signedDiff = (a: number, b: number) => {
   const d = norm360(b - a);
   return d > 180 ? d - 360 : d;
 };
+
+/** Unsigned distance between two longitudes, 0–180. */
+export const angularDiff = (a: number, b: number) => Math.abs(signedDiff(a, b));

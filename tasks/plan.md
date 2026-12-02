@@ -41,7 +41,7 @@ T8 README, CLAUDE.md, reviews, PR
 - [x] T6: `charts` table + `saveChartForOrder`
 - [x] T7: `npm run chart` dev command
 ### Checkpoint B: all spec success criteria met
-- [ ] T8: README, CLAUDE.md, reviews, PR
+- [x] T8: README, CLAUDE.md, reviews, PR
 
 ## Risks and mitigations
 | Risk | Impact | Mitigation |

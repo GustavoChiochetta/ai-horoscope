@@ -1,4 +1,5 @@
-import { acosd, asind, atan2d, cosd, norm360, sind, tand } from './math.ts';
+import type { Angles } from './angles.ts';
+import { acosd, angularDiff, asind, atan2d, cosd, norm360, sind, tand } from './math.ts';
 
 export type HouseSystem = 'placidus' | 'whole-sign';
 
@@ -21,14 +22,14 @@ function placidusCusp(ramc: number, obl: number, lat: number, offset: (dsa: numb
     const x = -tand(lat) * tand(declination);
     if (Math.abs(x) > 1) return null; // circumpolar point: no semi-arc
     const next = longitudeFromRa(norm360(ramc + offset(acosd(x))), obl);
-    if (Math.abs(norm360(next - lon + 180) - 180) < EPSILON) return next;
+    if (angularDiff(next, lon) < EPSILON) return next;
     lon = next;
   }
   return null;
 }
 
 /** Cusps of houses 1–12, and the system actually used (Whole Sign when Placidus is undefined). */
-export function houseCusps(asc: number, mc: number, ramc: number, obl: number, lat: number): { system: HouseSystem; cusps: number[] } {
+export function houseCusps({ asc, mc, ramc, obliquity: obl, lat }: Angles): { system: HouseSystem; cusps: number[] } {
   if (Math.abs(lat) <= PLACIDUS_MAX_LATITUDE) {
     // Semi-diurnal arc (dsa) from the MC to the Ascendant; nocturnal arc = 180 − dsa from the Ascendant to the IC.
     const c11 = placidusCusp(ramc, obl, lat, (dsa) => dsa / 3);

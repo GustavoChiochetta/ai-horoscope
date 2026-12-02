@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { orders } from '../db/schema.ts';
 import { useTestApp } from '../test/app.ts';
-import { insertUser, MILAN_ID, seedPlaces } from '../test/seed.ts';
+import { insertOrder, seedPlaces } from '../test/seed.ts';
 import { createStripePayments } from './stripe.ts';
 
 // Real signature checking with Stripe's offline helpers; no network calls.
@@ -16,15 +16,7 @@ let orderId: string;
 beforeEach(async () => {
   jobs.clear();
   await seedPlaces(db);
-  const user = await insertUser(db);
-  const [order] = await db
-    .insert(orders)
-    .values({
-      userId: user.id, currency: 'eur', amountCents: 500, birthDate: '1990-07-15', birthTime: '14:30', birthTimezone: 'Europe/Rome',
-      birthUtc: new Date('1990-07-15T12:30:00Z'), placeId: MILAN_ID, placeLabel: 'Milan, Lombardy, Italy', lat: 45.46, lon: 9.19,
-    })
-    .returning();
-  orderId = order!.id;
+  orderId = (await insertOrder(db)).id;
 });
 
 function send(type: string, session: object, secret = SECRET) {

@@ -111,7 +111,7 @@ Reference births (UTC from the local time and the place's timezone):
 **Description:** README (chart command, `charts` table), CLAUDE.md stack line; `/security-review` (Claude) and `/thermo-nuclear-code-quality-review` (Gustavo); vault updated; push; PR to `main`.
 
 **Acceptance criteria:**
-- [ ] Both reviews run, findings fixed; PR open; not merged by Claude.
+- [x] Both reviews run, findings fixed; PR open; not merged by Claude.
 
 **Verification:** `gh pr view`
 **Dependencies:** T1–T7

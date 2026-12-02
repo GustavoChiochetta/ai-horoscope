@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BODIES } from '@ai-horoscope/shared';
 import { isRetrograde, longitudeOf, meanNode } from './bodies.ts';
-import { angularDiff, REFERENCE_BIRTHS } from './reference.ts';
+import { angularDiff } from './math.ts';
+import { REFERENCE_BIRTHS } from './reference.ts';
 
 const ARCMIN = 1 / 60;
 

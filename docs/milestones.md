@@ -46,7 +46,7 @@ Spec (approved): vault `projects/ai-horoscope/specs/m3-signup-payment.md` · Pla
 - Decide and document: account created before payment (status `pending`) or after it succeeds.
 - **Done when:** a test-mode payment creates a paid order and exactly one job; modal usable at 360px with on-screen keyboard.
 
-## M4 — Chart calculation 🟡 (built; PR open for review)
+## M4 — Chart calculation ✅ (reviews done; PR #2 waiting for Gustavo's merge)
 Spec (approved): vault `projects/ai-horoscope/specs/m4-chart-calculation.md` · Plan: [tasks/plan.md](../tasks/plan.md) · Tasks: [tasks/todo.md](../tasks/todo.md) · Branch: `milestone/m4-chart-calculation`.
 - Call the chosen astrology API (or library) with birth data; validate and store the chart JSON.
 - Normalize: planets → sign, house, degree; houses; aspects if available.

@@ -51,3 +51,15 @@ describe('findAspects', () => {
     expect(findAspects([['mars', 10], ['jupiter', 13]])).toEqual([{ a: 'mars', b: 'jupiter', type: 'conjunction', orb: 3 }]);
   });
 });
+
+describe('formatChart', () => {
+  it('prints angles, bodies with houses and retrograde marks, cusps and aspects', async () => {
+    const { formatChart } = await import('./cli.ts');
+    const text = formatChart(birth(0));
+    expect(text).toContain('ASC 29°58′ libra');
+    expect(text).toMatch(/sun +22°45′ cancer +house +9/);
+    expect(text).toMatch(/saturn .* ℞/);
+    expect(text).toContain('house 12');
+    expect(text).toContain('sun conjunction jupiter');
+  });
+});

@@ -9,7 +9,8 @@
     "test": "vitest run --coverage",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=../../.env src/db/migrate.ts",
-    "places:import": "node --env-file-if-exists=../../.env src/places/import.ts"
+    "places:import": "node --env-file-if-exists=../../.env src/places/import.ts",
+    "chart": "node --env-file-if-exists=../../.env src/chart/cli.ts"
   },
   "dependencies": {
     "@ai-horoscope/shared": "file:../../packages/shared",

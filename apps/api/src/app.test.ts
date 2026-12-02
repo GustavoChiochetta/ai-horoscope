@@ -1,7 +1,7 @@
 import { Writable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { buildApp } from './app.ts';
-import { useTestApp, WEB_ORIGIN } from './test/app.ts';
+import { fakePayments, fakeQueue, useTestApp, WEB_ORIGIN } from './test/app.ts';
 
 describe('api', () => {
   const { app, db } = useTestApp();
@@ -21,7 +21,7 @@ describe('api', () => {
   it('hides internal errors behind a generic 500 and keeps their details out of logs', async () => {
     const logs: string[] = [];
     const stream = new Writable({ write: (chunk, _enc, done) => (logs.push(String(chunk)), done()) });
-    const other = buildApp({ webOrigin: WEB_ORIGIN, db, logger: { stream } });
+    const other = buildApp({ webOrigin: WEB_ORIGIN, db, payments: fakePayments().payments, queue: fakeQueue().queue, logger: { stream } });
     other.get('/boom', async () => {
       throw new Error('ana@example.com $argon2id$');
     });
@@ -31,5 +31,16 @@ describe('api', () => {
     expect(res.body).not.toContain('ana@example.com');
     expect(logs.join('')).toContain('unhandled error');
     expect(logs.join('')).not.toContain('ana@example.com');
+  });
+
+  it('turns errors from libraries that carry an HTTP status into a generic 500', async () => {
+    const other = buildApp({ webOrigin: WEB_ORIGIN, db, payments: fakePayments().payments, queue: fakeQueue().queue, logger: false });
+    other.get('/lib', async () => {
+      throw Object.assign(new Error('provider detail'), { statusCode: 401 });
+    });
+    const res = await other.inject({ method: 'GET', url: '/lib' });
+    await other.close();
+    expect(res.statusCode).toBe(500);
+    expect(res.body).not.toContain('provider detail');
   });
 });

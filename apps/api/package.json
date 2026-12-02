@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node --env-file-if-exists=../../.env src/db/migrate.ts"
+    "db:migrate": "node --env-file-if-exists=../../.env src/db/migrate.ts",
+    "places:import": "node --env-file-if-exists=../../.env src/places/import.ts"
   },
   "dependencies": {
     "@ai-horoscope/shared": "file:../../packages/shared",
@@ -16,9 +17,12 @@
     "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.2.0",
     "@fastify/rate-limit": "^11.3.0",
+    "bullmq": "^6.7.10",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.8",
+    "ioredis": "^6.1.0",
     "postgres": "^4.2.0",
+    "stripe": "^23.2.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

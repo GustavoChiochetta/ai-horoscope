@@ -25,6 +25,9 @@ services:
       WEB_ORIGIN: http://localhost:5173
       DATABASE_URL: postgres://${POSTGRES_USER:-horoscope}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-horoscope}
       REDIS_URL: redis://redis:6379
+      # Stripe test keys from .env (the API refuses to start without them)
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
     ports: ["127.0.0.1:3001:3001"]
     depends_on:
       db: { condition: service_healthy }

@@ -15,6 +15,13 @@ Web app: a user enters birth data, pays a one-off fee (€5 / R$29.90), and rece
 3. **Execute** — small steps, tests alongside code.
 - Milestones and scope: [docs/milestones.md](docs/milestones.md). Do not build items outside the current milestone.
 
+## Git workflow (non-negotiable)
+- **Every milestone gets its own branch**, created from an up-to-date `main` before any work on it: `milestone/m<N>-<short-name>` (e.g. `milestone/m3-signup-payment`).
+- All commits for that milestone go on its branch. **Never commit to `main` directly.**
+- When the milestone's tasks and reviews are done, push the branch and **open a pull request** to `main` (`gh pr create`). The PR body links the spec and `tasks/plan.md` and lists what was verified.
+- **Only Gustavo merges PRs.** Claude never merges, never enables auto-merge, never pushes to `main`.
+- After Gustavo merges: `git switch main && git pull` before starting the next milestone.
+
 ## Quality gates (non-negotiable)
 - **Test coverage ≥ 80%** (lines, branches, functions, statements). Enforced by vitest thresholds in each app; `npm test` fails below it.
 - **Code review:** always run the `thermo-nuclear-code-quality-review` skill (user-invoked: `/thermo-nuclear-code-quality-review`).
@@ -37,13 +44,17 @@ Web app: a user enters birth data, pays a one-off fee (€5 / R$29.90), and rece
 - Infra (dev): `docker-compose.yml` — Postgres 18 with pgvector, Redis 8 (for BullMQ), and the API.
 - Installed (M2): Drizzle ORM + `postgres` driver (schema `apps/api/src/db/schema.ts`, SQL migrations `apps/api/drizzle/`), `@fastify/cookie`, `@fastify/rate-limit`, zod 4. Passwords use Node's built-in `crypto.argon2` (no package).
 - `packages/shared` — zod schemas shared by API and web, imported as `.ts` source (`@ai-horoscope/shared`).
-- Decided, not installed yet: BullMQ (jobs), Stripe Checkout (payments), astronomy-engine + own house math (charts, no outside astrology API), Claude Sonnet 5.5 via `@anthropic-ai/sdk` (report), n8n + Resend (email), OpenAI `text-embedding-3-small` (RAG embeddings), Meta WhatsApp Cloud API, GeoNames `cities1000` (birth places). Install each only in its milestone; see `docs/milestones.md`.
+- Installed (M3): `stripe` (Checkout + webhook signature), `bullmq` + `ioredis` (`reports` queue, job id = order id), `@headlessui/react` (modal, place combobox). GeoNames `cities1000` imported into `places`/`countries` by `npm run places:import -w apps/api`. Birth time → UTC with Node's built-in `Temporal`.
+- External services are passed into `buildApp` (`payments`, `queue`); tests use fakes from `apps/api/src/test/app.ts`.
+- Decided, not installed yet: astronomy-engine + own house math (charts, no outside astrology API), Claude Sonnet 5.5 via `@anthropic-ai/sdk` (report), n8n + Resend (email), OpenAI `text-embedding-3-small` (RAG embeddings), Meta WhatsApp Cloud API. Install each only in its milestone; see `docs/milestones.md`.
 
 ## Commands
 ```bash
 cp .env.example .env            # required: API exits without DATABASE_URL
 docker compose up -d db redis   # infra only
 npm run db:migrate -w apps/api  # apply migrations (also runs on container start)
+npm run places:import -w apps/api  # one-time GeoNames import
+stripe listen --forward-to localhost:3001/webhooks/stripe  # test webhooks (needs Stripe CLI)
 npm run dev:api                 # http://localhost:3001/health
 npm run dev:web                 # http://localhost:5173
 npm run typecheck && npm test && npm run build

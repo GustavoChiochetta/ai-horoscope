@@ -1,17 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { sessions, users } from '../db/schema.ts';
+import { sessions } from '../db/schema.ts';
 import { useTestDb } from '../test/db.ts';
+import { insertUser } from '../test/seed.ts';
 import { createSession, deleteSession, findUserBySession, SESSION_TTL_MS } from './session.ts';
 
 const db = useTestDb();
 
-async function newUser() {
-  const [u] = await db
-    .insert(users)
-    .values({ email: 'ana@example.com', phone: '+393401234567', firstName: 'Ana', lastName: 'Rossi', passwordHash: 'x', termsAcceptedAt: new Date() })
-    .returning();
-  return u!;
-}
+const newUser = () => insertUser(db);
 
 describe('session', () => {
   it('stores only a hash of the token and finds the user by token', async () => {

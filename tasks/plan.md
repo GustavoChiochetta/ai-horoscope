@@ -31,15 +31,15 @@ T8 README, CLAUDE.md, reviews, PR
 
 ## Task list
 ### Phase 1: Proof of correctness
-- [ ] T1: Shared chart schema and names
-- [ ] T2: Reference fixtures for 4 births
-- [ ] T3: Bodies (longitudes, retrograde, mean node)
-- [ ] T4: Angles and houses
+- [x] T1: Shared chart schema and names
+- [x] T2: Reference fixtures for 4 births
+- [x] T3: Bodies (longitudes, retrograde, mean node)
+- [x] T4: Angles and houses
 ### Checkpoint A: every reference value within tolerance
 ### Phase 2: Product wiring
-- [ ] T5: Aspects + `computeChart`
-- [ ] T6: `charts` table + `saveChartForOrder`
-- [ ] T7: `npm run chart` dev command
+- [x] T5: Aspects + `computeChart`
+- [x] T6: `charts` table + `saveChartForOrder`
+- [x] T7: `npm run chart` dev command
 ### Checkpoint B: all spec success criteria met
 - [ ] T8: README, CLAUDE.md, reviews, PR
 

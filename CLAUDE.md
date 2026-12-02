@@ -46,7 +46,8 @@ Web app: a user enters birth data, pays a one-off fee (€5 / R$29.90), and rece
 - `packages/shared` — zod schemas shared by API and web, imported as `.ts` source (`@ai-horoscope/shared`).
 - Installed (M3): `stripe` (Checkout + webhook signature), `bullmq` + `ioredis` (`reports` queue, job id = order id), `@headlessui/react` (modal, place combobox). GeoNames `cities1000` imported into `places`/`countries` by `npm run places:import -w apps/api`. Birth time → UTC with Node's built-in `Temporal`.
 - External services are passed into `buildApp` (`payments`, `queue`); tests use fakes from `apps/api/src/test/app.ts`.
-- Decided, not installed yet: astronomy-engine + own house math (charts, no outside astrology API), Claude Sonnet 5.5 via `@anthropic-ai/sdk` (report), n8n + Resend (email), OpenAI `text-embedding-3-small` (RAG embeddings), Meta WhatsApp Cloud API. Install each only in its milestone; see `docs/milestones.md`.
+- Installed (M4): `astronomy-engine` (MIT). Chart maths in `apps/api/src/chart/` (pure `computeChart`, our own Placidus/aspects code, no outside astrology API, never Swiss Ephemeris code). Chart JSON contract: `chartSchema` in `packages/shared`.
+- Decided, not installed yet: Claude Sonnet 5.5 via `@anthropic-ai/sdk` (report), n8n + Resend (email), OpenAI `text-embedding-3-small` (RAG embeddings), Meta WhatsApp Cloud API. Install each only in its milestone; see `docs/milestones.md`.
 
 ## Commands
 ```bash
@@ -54,6 +55,7 @@ cp .env.example .env            # required: API exits without DATABASE_URL
 docker compose up -d db redis   # infra only
 npm run db:migrate -w apps/api  # apply migrations (also runs on container start)
 npm run places:import -w apps/api  # one-time GeoNames import
+npm run chart -w apps/api -- --date 1990-07-15 --time 14:30 --place milano  # print a chart
 stripe listen --forward-to localhost:3001/webhooks/stripe  # test webhooks (needs Stripe CLI)
 npm run dev:api                 # http://localhost:3001/health
 npm run dev:web                 # http://localhost:5173

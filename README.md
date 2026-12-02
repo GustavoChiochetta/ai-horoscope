@@ -71,6 +71,15 @@ Stop everything: `docker compose down` (add `-v` to also delete the database dat
   npm run db:migrate -w apps/api
   ```
 
+## Birth charts
+- `apps/api/src/chart/` calculates natal charts in our own code with [astronomy-engine](https://github.com/cosinekitty/astronomy) (MIT): tropical zodiac, Placidus houses (Whole Sign above 66° latitude), 10 planets + mean North Node, 5 major aspects.
+- Paid orders get their chart stored in the `charts` table (`saveChartForOrder`; the report worker calls it from M6).
+- Print any chart (uses the place import):
+  ```bash
+  npm run chart -w apps/api -- --date 1990-07-15 --time 14:30 --place milano
+  ```
+- Accuracy is tested against NASA JPL Horizons (planets, 1′) and Astrodienst (angles and houses, 0.1°); reference values and their sources are in `apps/api/src/chart/reference.ts`.
+
 ## API
 | Endpoint | What it does |
 |---|---|

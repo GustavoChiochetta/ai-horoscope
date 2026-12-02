@@ -5,6 +5,7 @@ export const sind = (d: number) => Math.sin(d * RAD);
 export const cosd = (d: number) => Math.cos(d * RAD);
 export const tand = (d: number) => Math.tan(d * RAD);
 export const asind = (x: number) => Math.asin(x) / RAD;
+export const acosd = (x: number) => Math.acos(x) / RAD;
 export const atand = (x: number) => Math.atan(x) / RAD;
 export const atan2d = (y: number, x: number) => Math.atan2(y, x) / RAD;
 

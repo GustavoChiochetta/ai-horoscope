@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import type { FastifyRequest } from 'fastify';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import { eq } from 'drizzle-orm';
 import type { Db } from '../db/client.ts';
 import { sessions, users, type User } from '../db/schema.ts';
@@ -31,11 +31,20 @@ export async function findUserBySession(db: Db, token: string, now = new Date())
   return null;
 }
 
-/** The logged-in user for this request (from the session cookie), or null. */
-export async function currentUser(db: Db, req: FastifyRequest): Promise<User | null> {
-  const token = req.cookies[SESSION_COOKIE];
-  return token ? findUserBySession(db, token) : null;
+declare module 'fastify' {
+  interface FastifyRequest {
+    /** Set by `requireUser`; only read it on routes that use that hook. */
+    user: User;
+  }
 }
+
+/** preHandler hook: answers 401 without a valid session, otherwise sets `req.user`. */
+export const requireUser = (db: Db) => async (req: FastifyRequest, reply: FastifyReply) => {
+  const token = req.cookies[SESSION_COOKIE];
+  const user = token ? await findUserBySession(db, token) : null;
+  if (!user) return reply.code(401).send({ error: 'Not logged in' });
+  req.user = user;
+};
 
 export async function deleteSession(db: Db, token: string) {
   await db.delete(sessions).where(eq(sessions.id, hashToken(token)));

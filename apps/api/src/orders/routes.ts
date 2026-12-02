@@ -1,19 +1,21 @@
 import type { FastifyInstance } from 'fastify';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { createOrderSchema, currencyForPhone, PRICES } from '@ai-horoscope/shared';
+import { createOrderSchema, currencyForPhone, placeLabel, PRICES } from '@ai-horoscope/shared';
 import type { Db } from '../db/client.ts';
 import { countries, orders, places } from '../db/schema.ts';
-import { currentUser } from '../auth/session.ts';
+import { requireUser } from '../auth/session.ts';
 import type { Payments } from '../payments/stripe.ts';
 import { toUtc } from './birth-time.ts';
 
 const orderParams = z.object({ id: z.uuid() });
 
 export async function orderRoutes(app: FastifyInstance, { db, payments }: { db: Db; payments: Payments }) {
+  // Every order route needs a logged-in user, including any added later.
+  app.addHook('preHandler', requireUser(db));
+
   app.post('/orders', async (req, reply) => {
-    const user = await currentUser(db, req);
-    if (!user) return reply.code(401).send({ error: 'Not logged in' });
+    const { user } = req;
     const input = createOrderSchema.parse(req.body);
 
     const [place] = await db
@@ -36,7 +38,7 @@ export async function orderRoutes(app: FastifyInstance, { db, payments }: { db: 
         birthTimezone: timezone,
         birthUtc: toUtc(input.birthDate, input.birthTime, timezone),
         placeId: id,
-        placeLabel: [name, region, place.country].filter(Boolean).join(', '),
+        placeLabel: placeLabel({ name, region, country: place.country }),
         lat,
         lon,
       })
@@ -55,14 +57,12 @@ export async function orderRoutes(app: FastifyInstance, { db, payments }: { db: 
   });
 
   app.get('/orders/:id', async (req, reply) => {
-    const user = await currentUser(db, req);
-    if (!user) return reply.code(401).send({ error: 'Not logged in' });
     const parsed = orderParams.safeParse(req.params);
     const [order] = parsed.success
       ? await db
           .select({ id: orders.id, status: orders.status, placeLabel: orders.placeLabel, createdAt: orders.createdAt })
           .from(orders)
-          .where(and(eq(orders.id, parsed.data.id), eq(orders.userId, user.id)))
+          .where(and(eq(orders.id, parsed.data.id), eq(orders.userId, req.user.id)))
       : [];
     // Another user's order looks exactly like a missing one.
     if (!order) return reply.code(404).send({ error: 'Order not found' });

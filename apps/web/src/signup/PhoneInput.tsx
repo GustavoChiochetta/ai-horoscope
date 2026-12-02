@@ -10,12 +10,9 @@ export function PhoneInput({ countries, onChange, error }: { countries: Country[
   const id = useId();
   const [code, setCode] = useState(() => browserRegion() ?? 'IT');
   const [number, setNumber] = useState('');
+  // The browser's region may not be in the list (or the list may still be loading): fall back to Italy.
   const country = countries.find((c) => c.code === code) ?? countries.find((c) => c.code === 'IT');
-
-  const emit = (nextCode: string, nextNumber: string) => {
-    const dial = countries.find((c) => c.code === nextCode)?.dialCode ?? country?.dialCode ?? '';
-    onChange(`+${dial}${nextNumber.replace(/\D/g, '')}`);
-  };
+  const emit = (dialCode: string | undefined, digits: string) => onChange(`+${dialCode ?? ''}${digits.replace(/\D/g, '')}`);
 
   return (
     <div className="flex flex-col gap-1">
@@ -26,7 +23,7 @@ export function PhoneInput({ countries, onChange, error }: { countries: Country[
           value={country?.code ?? ''}
           onChange={(e) => {
             setCode(e.target.value);
-            emit(e.target.value, number);
+            emit(countries.find((c) => c.code === e.target.value)?.dialCode, number);
           }}
           className={`${controlClass} w-28 shrink-0`}
         >
@@ -43,7 +40,7 @@ export function PhoneInput({ countries, onChange, error }: { countries: Country[
           aria-invalid={error ? true : undefined}
           onChange={(e) => {
             setNumber(e.target.value);
-            emit(code, e.target.value);
+            emit(country?.dialCode, e.target.value);
           }}
           className={inputClass}
         />

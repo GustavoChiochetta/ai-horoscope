@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { createOrderSchema, currencyForPhone, formatPrice, loginSchema, signupSchema } from '@ai-horoscope/shared';
-import type { ZodType } from 'zod';
+import { z, type ZodType } from 'zod';
 import { api, ApiError, type Country, type FieldErrors, type Place, type User } from '../api.ts';
 import { FieldError, TextField } from './fields.tsx';
 import { PhoneInput } from './PhoneInput.tsx';
@@ -18,10 +18,7 @@ const emptyAccount = { email: '', emailConfirm: '', phone: '', firstName: '', la
 /** Field errors from a zod schema, or null when valid. */
 function check(schema: ZodType, data: unknown): FieldErrors | null {
   const r = schema.safeParse(data);
-  if (r.success) return null;
-  const errors: FieldErrors = {};
-  for (const issue of r.error.issues) errors[String(issue.path[0])] ??= [issue.message];
-  return errors;
+  return r.success ? null : (z.flattenError(r.error).fieldErrors as FieldErrors); // same shape the API sends
 }
 
 type Props = { open: boolean; onClose: () => void; redirect?: (url: string) => void };

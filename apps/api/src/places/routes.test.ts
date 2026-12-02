@@ -1,11 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useTestApp } from '../test/app.ts';
-import { ADMIN1, CITIES, COUNTRIES } from './fixtures.ts';
-import { parseAdmin1, parseCities, parseCountries } from './geonames.ts';
-import { savePlaces } from './import.ts';
+import { seedPlaces } from '../test/seed.ts';
 
 const { app, db } = useTestApp();
-beforeEach(() => savePlaces(db, parseCities(CITIES, parseAdmin1(ADMIN1)), parseCountries(COUNTRIES)));
+beforeEach(() => seedPlaces(db));
 
 const search = (q: string) => app.inject({ method: 'GET', url: `/places?q=${encodeURIComponent(q)}` });
 

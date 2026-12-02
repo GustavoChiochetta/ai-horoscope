@@ -2,10 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { orders, users } from '../db/schema.ts';
-import { ADMIN1, CITIES, COUNTRIES } from '../places/fixtures.ts';
-import { parseAdmin1, parseCities, parseCountries } from '../places/geonames.ts';
-import { savePlaces } from '../places/import.ts';
 import { sidFrom, useTestApp, validSignup } from '../test/app.ts';
+import { MILAN_ID, seedPlaces } from '../test/seed.ts';
 
 const { app, db, checkouts, payments } = useTestApp();
 
@@ -17,12 +15,11 @@ function useFailingCheckout() {
   };
   return { restore: () => (payments.createCheckout = original) };
 }
-const MILAN = 3173435;
-const birth = { birthDate: '1990-07-15', birthTime: '14:30', placeId: MILAN };
+const birth = { birthDate: '1990-07-15', birthTime: '14:30', placeId: MILAN_ID };
 
 beforeEach(async () => {
   checkouts.length = 0;
-  await savePlaces(db, parseCities(CITIES, parseAdmin1(ADMIN1)), parseCountries(COUNTRIES));
+  await seedPlaces(db);
 });
 
 async function signup(patch: object = {}) {

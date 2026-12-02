@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Combobox, ComboboxInput, ComboboxOption, ComboboxOptions, Field, Label } from '@headlessui/react';
+import { placeLabel } from '@ai-horoscope/shared';
 import { api, type Place } from '../api.ts';
 import { FieldError, inputClass } from './fields.tsx';
-
-export const placeLabel = (p: Place | null) => (p ? [p.name, p.region, p.country].filter(Boolean).join(', ') : '');
 
 const DEBOUNCE_MS = 250;
 
@@ -31,7 +30,7 @@ export function PlaceCombobox({ value, onChange, error }: { value: Place | null;
       <Combobox value={value} onChange={onChange} onClose={() => setQuery('')}>
         <ComboboxInput
           className={inputClass}
-          displayValue={placeLabel}
+          displayValue={(p: Place | null) => (p ? placeLabel(p) : '')}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Start typing a city"
           autoComplete="off"

@@ -2,11 +2,9 @@ import { randomUUID } from 'node:crypto';
 import Stripe from 'stripe';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { orders, users } from '../db/schema.ts';
-import { ADMIN1, CITIES, COUNTRIES } from '../places/fixtures.ts';
-import { parseAdmin1, parseCities, parseCountries } from '../places/geonames.ts';
-import { savePlaces } from '../places/import.ts';
+import { orders } from '../db/schema.ts';
 import { useTestApp } from '../test/app.ts';
+import { insertUser, MILAN_ID, seedPlaces } from '../test/seed.ts';
 import { createStripePayments } from './stripe.ts';
 
 // Real signature checking with Stripe's offline helpers; no network calls.
@@ -17,16 +15,13 @@ const { app, db, jobs } = useTestApp({ payments: createStripePayments(stripe, { 
 let orderId: string;
 beforeEach(async () => {
   jobs.clear();
-  await savePlaces(db, parseCities(CITIES, parseAdmin1(ADMIN1)), parseCountries(COUNTRIES));
-  const [user] = await db
-    .insert(users)
-    .values({ email: 'ana@example.com', phone: '+393401234567', firstName: 'Ana', lastName: 'Rossi', passwordHash: 'x', termsAcceptedAt: new Date() })
-    .returning();
+  await seedPlaces(db);
+  const user = await insertUser(db);
   const [order] = await db
     .insert(orders)
     .values({
-      userId: user!.id, currency: 'eur', amountCents: 500, birthDate: '1990-07-15', birthTime: '14:30', birthTimezone: 'Europe/Rome',
-      birthUtc: new Date('1990-07-15T12:30:00Z'), placeId: 3173435, placeLabel: 'Milan, Lombardy, Italy', lat: 45.46, lon: 9.19,
+      userId: user.id, currency: 'eur', amountCents: 500, birthDate: '1990-07-15', birthTime: '14:30', birthTimezone: 'Europe/Rome',
+      birthUtc: new Date('1990-07-15T12:30:00Z'), placeId: MILAN_ID, placeLabel: 'Milan, Lombardy, Italy', lat: 45.46, lon: 9.19,
     })
     .returning();
   orderId = order!.id;

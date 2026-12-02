@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Place } from '../api.ts';
 import { COUNTRIES, MILAN, mockApi } from '../test-fetch.ts';
 import { browserRegion, PhoneInput } from './PhoneInput.tsx';
-import { PlaceCombobox, placeLabel } from './PlaceCombobox.tsx';
+import { PlaceCombobox } from './PlaceCombobox.tsx';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -54,10 +54,5 @@ describe('PlaceCombobox', () => {
     await userEvent.keyboard('{ArrowDown}{Enter}');
     expect(screen.getByText('Europe/Rome')).toBeInTheDocument();
     expect(input).toHaveValue('Milan, Lombardy, Italy');
-  });
-
-  it('labels places without a region', () => {
-    expect(placeLabel({ ...MILAN, region: null })).toBe('Milan, Italy');
-    expect(placeLabel(null)).toBe('');
   });
 });

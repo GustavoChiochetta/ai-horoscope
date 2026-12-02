@@ -51,7 +51,7 @@ T12 README, env, Docker, reviews, PR
 - [x] T10: `SignupModal` end to end
 - [x] T11: Browser checks at 360 / 768 / desktop
 ### Checkpoint C: all spec success criteria met
-- [ ] T12: README, env, Docker, reviews, PR
+- [x] T12: README, env, Docker, reviews, PR
 
 ## Risks and mitigations
 | Risk | Impact | Mitigation |

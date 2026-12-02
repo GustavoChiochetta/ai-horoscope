@@ -158,7 +158,7 @@ Every task: `npm run typecheck && npm test` green, coverage ≥ 80%, before it i
 **Scope:** S–M
 
 ### Checkpoint C
-- [x] Every success criterion in the spec checked (except the thermo-nuclear review, in T12)
+- [x] Every success criterion in the spec checked
 - [x] Gates green, coverage ≥ 80% in every workspace
 
 ## Task 12: README, env, Docker, reviews, PR
@@ -166,7 +166,7 @@ Every task: `npm run typecheck && npm test` green, coverage ≥ 80%, before it i
 
 **Acceptance criteria:**
 - [x] README steps work from a fresh clone (with Gustavo's keys).
-- [ ] Both reviews run, findings fixed or recorded; PR open, not merged by Claude.
+- [x] Both reviews run, findings fixed or recorded; PR open, not merged by Claude.
 
 **Verification:** follow README literally; `gh pr view`
 **Dependencies:** T1–T11
